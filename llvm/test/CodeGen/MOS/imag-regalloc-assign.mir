@@ -9,6 +9,7 @@
   define void @live_input() "nonreentrant" { ret void }
   define void @preassigned() "nonreentrant" { ret void }
   define void @flags() "nonreentrant" { ret void }
+  define void @live_physical() "nonreentrant" { ret void }
 ...
 
 # A killed value's location is free for later definitions.
@@ -119,4 +120,25 @@ body: |
     STAbs %2, 2000
     STAbs %1, 2001
     RTS
+...
+
+# A live physical register keeps values off its location. The location is free
+# again after the register's last read.
+# CHECK-LABEL: name: live_physical
+# CHECK:      registers:
+# CHECK-NEXT:   - { id: 0, class: gpr, {{.*}}assigned-phys: '$rc3' }
+# CHECK-NEXT:   - { id: 1, class: gpr, {{.*}}assigned-phys: '$rc2' }
+# CHECK-NEXT: liveins:
+---
+name: live_physical
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $rc2
+    %0:gpr = LDAbs 1000
+    $a = COPY $rc2
+    STAbs %0, 2000
+    %1:gpr = LDAbs 1001
+    STAbs %1, 2001
+    RTS implicit $a
 ...

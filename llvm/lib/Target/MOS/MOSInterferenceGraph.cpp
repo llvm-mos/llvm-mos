@@ -20,6 +20,13 @@
 /// Retained vertices are removed at the very end, since they are assumed to be
 /// allocated by other means.
 ///
+/// Physical imaginary registers are not vertices, and the builder does not
+/// track their liveness. When a vertex is defined, the builder records on it
+/// the register units that the live intervals show live at that position. When
+/// the walk passes a physical definition, it records the written units on each
+/// vertex live there. Like an assigned neighbor, the recorded units make the
+/// candidates they overlap unavailable.
+///
 //===----------------------------------------------------------------------===//
 
 #include "MOSInterferenceGraph.h"
@@ -64,7 +71,7 @@ bool MOSInterferenceGraph::simplify(
     for (VertexID Other : V.Edges)
       if (!Vertices[Other].assignment())
         VertexSqueeze[ID] += V.maxBlockedLocations(Vertices[Other]);
-    LiveRegUnits BlockedUnits = V.neighborAssignedUnits();
+    LiveRegUnits BlockedUnits = V.blockedUnits();
     VertexNumAvailable[ID] =
         llvm::count_if(V.candidates(), [&](MCPhysReg Phys) {
           return BlockedUnits.available(Phys);
@@ -109,8 +116,9 @@ ArrayRef<MCPhysReg> MOSInterferenceGraph::Vertex::candidates() const {
   return Graph->RCI.getOrder(RC);
 }
 
-LiveRegUnits MOSInterferenceGraph::Vertex::neighborAssignedUnits() const {
+LiveRegUnits MOSInterferenceGraph::Vertex::blockedUnits() const {
   LiveRegUnits Units(Graph->TRI);
+  Units.addUnits(PhysRegUnits);
   for (VertexID Other : Edges)
     if (MCRegister Assignment = Graph->Vertices[Other].assignment())
       Units.addReg(Assignment);
@@ -207,35 +215,42 @@ void MOSInterferenceGraph::removeVertex(Vertex &V) {
   FreeVertices.push_back(ID);
 }
 
+MOSInterferenceGraphBuilder::MOSInterferenceGraphBuilder(MachineFunction &MF,
+                                                         LiveIntervals &LIS)
+    : TRI(*MF.getSubtarget<MOSSubtarget>().getRegisterInfo()), LIS(LIS),
+      ImagRegUnits(TRI.getNumRegUnits()) {
+  const MachineRegisterInfo &MRI = MF.getRegInfo();
+  for (MCPhysReg Reg : MOS::Imag8RegClass)
+    if (!MRI.isReserved(Reg))
+      for (MCRegUnit Unit : TRI.regunits(Reg))
+        ImagRegUnits.set(static_cast<unsigned>(Unit));
+}
+
+void MOSInterferenceGraphBuilder::reset(const MachineBasicBlock &MBB) {
+  assert(!Graph && "cannot reset during capture");
+  Pos = LIS.getMBBStartIdx(&MBB);
+}
+
 void MOSInterferenceGraphBuilder::stepForward(const MachineInstr &MI) {
-  SlotIndex Idx = LIS.getInstructionIndex(MI);
   for (const MachineOperand &Use : MI.all_uses())
     assert((!Use.getReg().isVirtual() || LiveRegs.contains(Use.getReg())) &&
            "virtual inputs must already be live");
   // Early-clobber results are written before the inputs are read, so they
   // interfere even with inputs killed here.
-  for (const MachineOperand &Def : MI.all_defs())
-    if (Def.getReg().isVirtual() && Def.isEarlyClobber())
-      defineReg(Def.getReg());
-  for (const MachineOperand &Use : MI.all_uses())
-    if (Use.getReg().isVirtual() &&
-        LIS.getInterval(Use.getReg()).Query(Idx).isKill())
-      LiveRegs.erase(Use.getReg());
-  for (const MachineOperand &Def : MI.all_defs())
-    if (Def.getReg().isVirtual() && !Def.isEarlyClobber())
-      defineReg(Def.getReg());
-  for (const MachineOperand &Def : MI.all_defs())
-    if (Def.getReg().isVirtual() &&
-        LIS.getInterval(Def.getReg()).Query(Idx).isDeadDef())
-      LiveRegs.erase(Def.getReg());
+  addDefs(MI, /*EarlyClobber=*/true);
+  releaseUses(MI);
+  addDefs(MI, /*EarlyClobber=*/false);
+  releaseDeadDefs(MI);
 }
 
 void MOSInterferenceGraphBuilder::beginCapture(MOSInterferenceGraph &Graph) {
   assert(!this->Graph && "a capture is already active");
   this->Graph = &Graph;
+  BitVector LiveUnits = liveImagRegUnits();
   SmallVector<VertexID> Earlier;
   for (Register Reg : LiveRegs) {
     Vertex &V = Graph.getOrCreateVertex(Reg);
+    V.PhysRegUnits = LiveUnits;
     for (VertexID Other : Earlier)
       V.addEdge(Graph.Vertices[Other]);
     VertexID ID = V.id();
@@ -295,6 +310,56 @@ void MOSInterferenceGraphBuilder::endCapture() {
   Graph = nullptr;
 }
 
+void MOSInterferenceGraphBuilder::addDefs(const MachineInstr &MI,
+                                          bool EarlyClobber) {
+  Pos = LIS.getInstructionIndex(MI).getRegSlot(EarlyClobber);
+  for (const MachineOperand &Def : MI.all_defs()) {
+    Register Reg = Def.getReg();
+    if (!Reg || Def.isEarlyClobber() != EarlyClobber)
+      continue;
+    if (Reg.isVirtual())
+      defineReg(Reg);
+    else
+      definePhysReg(Reg.asMCReg());
+  }
+}
+
+void MOSInterferenceGraphBuilder::releaseUses(const MachineInstr &MI) {
+  SlotIndex Idx = LIS.getInstructionIndex(MI);
+  Pos = Idx.getRegSlot();
+  for (const MachineOperand &Use : MI.all_uses())
+    if (Use.getReg().isVirtual() &&
+        LIS.getInterval(Use.getReg()).Query(Idx).isKill())
+      LiveRegs.erase(Use.getReg());
+}
+
+void MOSInterferenceGraphBuilder::releaseDeadDefs(const MachineInstr &MI) {
+  SlotIndex Idx = LIS.getInstructionIndex(MI);
+  Pos = Idx.getDeadSlot();
+  for (const MachineOperand &Def : MI.all_defs())
+    if (Def.getReg().isVirtual() &&
+        LIS.getInterval(Def.getReg()).Query(Idx).isDeadDef())
+      LiveRegs.erase(Def.getReg());
+}
+
+void MOSInterferenceGraphBuilder::definePhysReg(MCRegister Reg) {
+  if (!Graph)
+    return;
+  BitVector Units(TRI.getNumRegUnits());
+  for (MCRegUnit Unit : TRI.regunits(Reg))
+    Units.set(static_cast<unsigned>(Unit));
+  Units &= ImagRegUnits;
+  if (Units.none())
+    return;
+
+  // Reg holds its location from here on, so the vertices live here must stay
+  // off it. The live intervals show it to vertices defined from here on.
+  for (Register Live : LiveRegs)
+    Graph->Vertices[Graph->VirtRegVertices.at(Live)].PhysRegUnits |= Units;
+  for (VertexID Temporary : LiveTemporaries)
+    Graph->Vertices[Temporary].PhysRegUnits |= Units;
+}
+
 void MOSInterferenceGraphBuilder::defineReg(Register Reg) {
   assert(Reg.isVirtual() && !LiveRegs.contains(Reg) &&
          "expected a virtual register that is not yet live");
@@ -305,6 +370,7 @@ void MOSInterferenceGraphBuilder::defineReg(Register Reg) {
 }
 
 void MOSInterferenceGraphBuilder::defineVertex(Vertex &V) {
+  V.PhysRegUnits = liveImagRegUnits();
   // Live registers already have vertices; creating one could invalidate V.
   for (Register Reg : LiveRegs)
     V.addEdge(Graph->Vertices[Graph->VirtRegVertices.at(Reg)]);
@@ -314,4 +380,12 @@ void MOSInterferenceGraphBuilder::defineVertex(Vertex &V) {
     LiveRegs.insert(V.Reg);
   else
     LiveTemporaries.push_back(V.id());
+}
+
+BitVector MOSInterferenceGraphBuilder::liveImagRegUnits() const {
+  BitVector Units(TRI.getNumRegUnits());
+  for (unsigned Unit : ImagRegUnits.set_bits())
+    if (LIS.getRegUnit(static_cast<MCRegUnit>(Unit)).liveAt(Pos))
+      Units.set(Unit);
+  return Units;
 }
