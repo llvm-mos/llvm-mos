@@ -19,26 +19,28 @@
 /// MOSInterferenceGraph.
 ///
 /// Currently these interfaces support ordinary virtual uses and definitions
-/// within a block. PHI congruence, operand ties, and physical imaginary
-/// register constraints are not yet modeled.
+/// within a block. PHI congruence and operand ties are not yet modeled.
 ///
 //===----------------------------------------------------------------------===//
 
 #ifndef LLVM_LIB_TARGET_MOS_MOSINTERFERENCEGRAPH_H
 #define LLVM_LIB_TARGET_MOS_MOSINTERFERENCEGRAPH_H
 
+#include "llvm/ADT/BitVector.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/SmallBitVector.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/SparseBitVector.h"
 #include "llvm/CodeGen/Register.h"
+#include "llvm/CodeGen/SlotIndexes.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
 
 namespace llvm {
 
 class LiveIntervals;
 class LiveRegUnits;
+class MachineBasicBlock;
 class MachineFunction;
 class MachineInstr;
 class MachineRegisterInfo;
@@ -53,6 +55,10 @@ class VirtRegMap;
 /// in the graph, and there is an edge in the graph between two vertices if the
 /// structure of the MIR instructions that the graph covers implies that the two
 /// registers cannot be assigned to an overlapping location simultaneously.
+///
+/// Physical imaginary registers are not vertices. Each vertex instead records
+/// the register units that they hold while it is live, and it cannot be
+/// assigned a location that overlaps them.
 ///
 /// The graph also provides for anonymous temporary vertices. These do not
 /// correspond to any actual register, but they instead provide means to
@@ -112,12 +118,16 @@ public:
 
     SparseBitVector<> Edges;
 
+    /// The register units that physical imaginary registers have held while
+    /// this vertex was live in the graph.
+    BitVector PhysRegUnits;
+
     /// The locations the vertex may be assigned, in allocation order.
     ArrayRef<MCPhysReg> candidates() const;
 
-    /// The register units that the graph's VirtRegMap currently assigns to
-    /// this vertex's neighbors.
-    LiveRegUnits neighborAssignedUnits() const;
+    /// The register units that the vertex cannot be assigned: PhysRegUnits, and
+    /// those that the graph's VirtRegMap currently assigns to its neighbors.
+    LiveRegUnits blockedUnits() const;
 
   private:
     friend class MOSInterferenceGraph;
@@ -186,18 +196,26 @@ private:
 
 /// Track register liveness while walking instructions, optionally recording
 /// interference in a graph. Live intervals describe the original SSA names;
-/// callers adjust liveness directly to model transfers not yet in the MIR.
+/// callers adjust liveness directly to model changes not yet in the MIR.
+/// Such a change may end the definition that a live register names or begin
+/// another under a register that is not live, so the builder does not assume
+/// that a register names a single definition. Each definition is a separate
+/// vertex, and a register names at most one in the graph at a time.
+/// The liveness of physical imaginary registers is not tracked; it is read from
+/// the live intervals where it is needed.
 class MOSInterferenceGraphBuilder {
 public:
-  explicit MOSInterferenceGraphBuilder(LiveIntervals &LIS) : LIS(LIS) {}
+  MOSInterferenceGraphBuilder(MachineFunction &MF, LiveIntervals &LIS);
+
+  /// Move to the start of MBB. No capture may be active.
+  void reset(const MachineBasicBlock &MBB);
 
   const SmallDenseSet<Register, 8> &liveRegs() const { return LiveRegs; }
 
   /// Advance from immediately before MI to immediately after it.
   ///
   /// When capturing, records any additional interference required by MI. All
-  /// virtual inputs must already be live. Ties and physical imaginary
-  /// constraints are not yet supported.
+  /// virtual inputs must already be live. Ties are not yet supported.
   ///
   void stepForward(const MachineInstr &MI);
 
@@ -208,11 +226,13 @@ public:
 
   // These operations require an active capture.
 
-  /// Make Reg live at the current position, recording its interference with
-  /// the current live registers and live temporaries.
+  /// Begin a new definition named Reg at the current position, making Reg live
+  /// and recording its interference with the current live registers and live
+  /// temporaries. Reg must not be live.
   void addLiveReg(Register Reg);
 
-  /// Remove a live Reg, along with its vertex and recorded interference.
+  /// End the definition that a live Reg names, removing its vertex and recorded
+  /// interference from the graph.
   void removeLiveReg(Register Reg);
 
   /// Define an anonymous temporary of RC at the current position. It interferes
@@ -241,6 +261,16 @@ private:
   using Vertex = MOSInterferenceGraph::Vertex;
   using VertexID = MOSInterferenceGraph::VertexID;
 
+  // The steps of stepForward, in order. Each moves to the position in MI where
+  // it takes effect.
+
+  // Start the lifetimes of MI's early-clobber results, or of its others.
+  void addDefs(const MachineInstr &MI, bool EarlyClobber);
+  // End the lifetimes of the virtual registers that MI kills.
+  void releaseUses(const MachineInstr &MI);
+  // End the lifetimes of MI's dead virtual results.
+  void releaseDeadDefs(const MachineInstr &MI);
+
   // Start Reg's lifetime at the current position. When capturing, records its
   // interference with the current live registers and live temporaries.
   void defineReg(Register Reg);
@@ -249,7 +279,22 @@ private:
   // with the current live registers and live temporaries.
   void defineVertex(Vertex &V);
 
+  // When capturing, record on each live vertex the units of ImagRegUnits that
+  // a definition of Reg at the current position writes.
+  void definePhysReg(MCRegister Reg);
+
+  // The register units of ImagRegUnits that are live at the current position.
+  BitVector liveImagRegUnits() const;
+
+  const MOSRegisterInfo &TRI;
   LiveIntervals &LIS;
+
+  // The register units of the imaginary registers that are not reserved.
+  BitVector ImagRegUnits;
+
+  // The current position.
+  SlotIndex Pos;
+
   SmallDenseSet<Register, 8> LiveRegs;
 
   // Graph-local IDs.

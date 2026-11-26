@@ -11,10 +11,11 @@
 /// including room for spill and reload temporaries.
 ///
 /// The spill functions record transfers without changing MIR. Emission then
-/// inserts spills and reloads and renames uses to the latest reload. Currently
-/// only one block with ordinary virtual definitions and uses is supported;
-/// subregister operands, ties, PHIs, parallel copies, and physical imaginary
-/// register constraints are not yet handled.
+/// inserts spills and reloads and renames uses to the latest reload. Parallel
+/// copies split resident ranges before physical imaginary-register constraints
+/// so they can receive fresh assignments. Currently only one block with
+/// ordinary virtual definitions and uses is supported; subregister operands,
+/// ties, PHIs, and parallel copies in the input are not yet handled.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -48,12 +49,22 @@ using namespace llvm;
 
 namespace {
 
-// Transfers to emit before an original instruction. Stores precede reloads so
-// that evicted values vacate storage before the reloaded values need it. The
-// registers name original SSA values; reload names are created during emission.
+// The transfers planned for one range of instructions. They are emitted
+// immediately before the range's first instruction, in this order:
+//
+// 1. Stores save values evicted from imaginary storage to their stack slots.
+// 2. Reloads bring values back. They follow the stores so that evicted values
+//    vacate storage before the reloaded values need it.
+// 3. One PCOPY copies each value in Splits to a new definition. It comes last
+//    because it copies exactly the values that the stores and reloads leave in
+//    imaginary storage, so Splits never holds a value evicted here.
+//
+// The registers name original SSA values; new names are created during
+// emission.
 struct SpillTransfers {
   SmallVector<Register, 2> Stores;
   SmallVector<Register, 2> Reloads;
+  SmallVector<Register, 2> Splits;
 };
 
 class MOSImagRegSpill : public MachineFunctionPass {
@@ -89,6 +100,8 @@ private:
   // Currently, no virtual register defined within the range may be read within
   // it: all inputs are made resident before any instruction is processed.
   void spillBeforeMIs(iterator_range<MachineBasicBlock::iterator> Instructions);
+  void splitBeforeConstraints(
+      iterator_range<MachineBasicBlock::iterator> Instructions);
 
   // Make all inputs resident before the range, accounting for reload scratch.
   void
@@ -110,8 +123,14 @@ private:
   void
   spillLiveThrough(iterator_range<MachineBasicBlock::iterator> Instructions,
                    ArrayRef<Register> RemainingRegs);
+
+  bool hasImagRegConstraint(const MachineInstr &MI) const;
   void evict(Register Reg, MachineInstr &Before);
   void insertSpillsAndReloads(MachineBasicBlock &MBB);
+  void insertConstraintPCOPY(MachineInstr &MI, ArrayRef<Register> Regs,
+                             DenseMap<Register, Register> &CurrentNames);
+  void appendToPCOPY(MachineInstr &PCOPY, const MachineOperand &Def,
+                     const MachineOperand &Use);
   int getOrCreateSpillSlot(Register Reg);
 
   // Mark MIR changed and trace the inserted spill instructions.
@@ -135,8 +154,9 @@ private:
   std::optional<MOSInterferenceGraphBuilder> Builder;
   // Active graph while spilling a block.
   std::optional<MOSInterferenceGraph> Graph;
-  // Original MIR remains unchanged during planning; keys survive until
-  // emission.
+  // The transfers planned for each range, keyed by the range's first
+  // instruction. Original MIR remains unchanged during planning; keys survive
+  // until emission.
   DenseMap<MachineInstr *, SpillTransfers> PlannedTransfers;
   // Each original SSA value has its own slot, shared by all of its reloads.
   DenseMap<Register, int> SpillSlots;
@@ -154,7 +174,7 @@ bool MOSImagRegSpill::runOnMachineFunction(MachineFunction &MF) {
   TFL = MF.getSubtarget<MOSSubtarget>().getFrameLowering();
   LiveIntervals &LIS = getAnalysis<LiveIntervalsWrapperPass>().getLIS();
   RCI = &getAnalysis<MachineRegisterClassInfoWrapperPass>().getRCI();
-  Builder.emplace(LIS);
+  Builder.emplace(MF, LIS);
   PlannedTransfers.clear();
   SpillSlots.clear();
   SavedValues.clear();
@@ -174,13 +194,6 @@ void MOSImagRegSpill::checkSupportedMIR(const MachineFunction &MF) const {
     report_fatal_error("MOSImagRegSpill currently requires a single block",
                        false);
   for (const MachineBasicBlock &MBB : MF) {
-    for (const auto &LiveIn : MBB.liveins())
-      if (MOS::Imag16RegClass.contains(LiveIn.PhysReg) ||
-          MOS::Imag8RegClass.contains(LiveIn.PhysReg) ||
-          MOS::ImagLSBRegClass.contains(LiveIn.PhysReg))
-        report_fatal_error("MOSImagRegSpill does not yet support imaginary "
-                           "physical live-ins",
-                           false);
     for (const MachineInstr &MI : MBB) {
       if (MI.isDebugOrPseudoInstr())
         continue;
@@ -195,18 +208,8 @@ void MOSImagRegSpill::checkSupportedMIR(const MachineFunction &MF) const {
         if (!MO.isReg() || !MO.getReg())
           continue;
         Register Reg = MO.getReg();
-        if (Reg.isPhysical()) {
-          // Undef hardware operands do not read a physical value and impose no
-          // storage requirement.
-          if ((!MO.isImplicit() && !MO.isUndef()) ||
-              MOS::Imag16RegClass.contains(Reg) ||
-              MOS::Imag8RegClass.contains(Reg) ||
-              MOS::ImagLSBRegClass.contains(Reg))
-            report_fatal_error("MOSImagRegSpill does not yet support physical "
-                               "register constraints",
-                               false);
+        if (Reg.isPhysical())
           continue;
-        }
         if (MO.getSubReg() || MO.isTied() || MO.isEarlyClobber() ||
             MO.isUndef())
           report_fatal_error("MOSImagRegSpill requires whole-register, untied "
@@ -219,6 +222,7 @@ void MOSImagRegSpill::checkSupportedMIR(const MachineFunction &MF) const {
 }
 
 void MOSImagRegSpill::spillForMBB(MachineBasicBlock &MBB) {
+  Builder->reset(MBB);
   Graph.emplace(*MBB.getParent(), *RCI);
   Builder->beginCapture(*Graph);
   for (auto I = MBB.begin(), E = MBB.end(); I != E;) {
@@ -238,6 +242,7 @@ void MOSImagRegSpill::spillForMBB(MachineBasicBlock &MBB) {
 void MOSImagRegSpill::spillBeforeMIs(
     iterator_range<MachineBasicBlock::iterator> Instructions) {
   reloadForInputs(Instructions);
+  splitBeforeConstraints(Instructions);
 
   for (MachineInstr &MI : Instructions) {
     if (!MI.isDebugOrPseudoInstr())
@@ -255,6 +260,28 @@ void MOSImagRegSpill::spillBeforeMIs(
   Builder->trimToLive();
   Builder->retainAll();
   ensureScratch(Instructions);
+}
+
+void MOSImagRegSpill::splitBeforeConstraints(
+    iterator_range<MachineBasicBlock::iterator> Instructions) {
+  if (llvm::none_of(Instructions, [&](const MachineInstr &MI) {
+        return !MI.isDebugOrPseudoInstr() && hasImagRegConstraint(MI);
+      }))
+    return;
+
+  // Every resident input needs a fresh assignment at a constraint, including
+  // inputs killed by the constrained instruction. Record them before stepping
+  // forward; evict removes any ranges subsequently chosen for spilling here.
+  auto &Splits = PlannedTransfers[&*Instructions.begin()].Splits;
+  for (Register Reg : Builder->liveRegs())
+    Splits.push_back(Reg);
+  // The PCOPY ends each resident definition and begins a new one here. The new
+  // one is a separate SSA value, but it goes by the original's register until
+  // the PCOPY is inserted.
+  for (Register Reg : Splits) {
+    Builder->removeLiveReg(Reg);
+    Builder->addLiveReg(Reg);
+  }
 }
 
 void MOSImagRegSpill::reloadForInputs(
@@ -352,6 +379,20 @@ void MOSImagRegSpill::spillLiveThrough(
   evict(Reg, *Instructions.begin());
 }
 
+bool MOSImagRegSpill::hasImagRegConstraint(const MachineInstr &MI) const {
+  auto IsImag = [&](MCRegister Phys) {
+    return !MRI->isReserved(Phys) && (MOS::Imag8RegClass.contains(Phys) ||
+                                      MOS::Imag16RegClass.contains(Phys) ||
+                                      MOS::ImagLSBRegClass.contains(Phys));
+  };
+  for (const MachineOperand &MO : MI.operands()) {
+    if (MO.isReg() && MO.getReg().isPhysical() &&
+        (MO.isDef() || !MO.isUndef()) && IsImag(MO.getReg()))
+      return true;
+  }
+  return false;
+}
+
 void MOSImagRegSpill::evict(Register Reg, MachineInstr &Before) {
   if (SavedValues.insert(Reg).second)
     PlannedTransfers[&Before].Stores.push_back(Reg);
@@ -360,6 +401,12 @@ void MOSImagRegSpill::evict(Register Reg, MachineInstr &Before) {
   // needs Reg in imaginary storage. If the builder has already stepped past
   // Before, the value remains evicted afterwards too.
   Builder->removeLiveReg(Reg);
+
+  // A PCOPY planned before Before copies only the values left in imaginary
+  // storage there, and Reg is no longer one of them.
+  auto Transfers = PlannedTransfers.find(&Before);
+  if (Transfers != PlannedTransfers.end())
+    llvm::erase(Transfers->second.Splits, Reg);
 }
 
 void MOSImagRegSpill::insertSpillsAndReloads(MachineBasicBlock &MBB) {
@@ -379,6 +426,8 @@ void MOSImagRegSpill::insertSpillsAndReloads(MachineBasicBlock &MBB) {
       }
       recordSpillInstructions(
           make_range(Span.begin(), MachineBasicBlock::iterator(MI)));
+      if (!It->second.Splits.empty())
+        insertConstraintPCOPY(MI, It->second.Splits, CurrentNames);
     }
 
     // Each reload replaces the original name for all subsequent uses. New
@@ -387,6 +436,35 @@ void MOSImagRegSpill::insertSpillsAndReloads(MachineBasicBlock &MBB) {
       for (MachineOperand &Use : MI.all_uses())
         Use.setReg(CurrentNames.lookup_or(Use.getReg(), Use.getReg()));
   }
+}
+
+void MOSImagRegSpill::insertConstraintPCOPY(
+    MachineInstr &MI, ArrayRef<Register> Regs,
+    DenseMap<Register, Register> &CurrentNames) {
+  MachineInstr *Copy =
+      BuildMI(*MI.getParent(), MI, MI.getDebugLoc(), TII->get(MOS::PCOPY));
+  for (Register Reg : Regs) {
+    Register Source = CurrentNames.lookup_or(Reg, Reg);
+    Register Dest = MRI->cloneVirtualRegister(Reg);
+    appendToPCOPY(*Copy, MachineOperand::CreateReg(Dest, true),
+                  MachineOperand::CreateReg(Source, false));
+    CurrentNames[Reg] = Dest;
+    MRI->markUsesInDebugValueAsUndef(Reg);
+  }
+}
+
+void MOSImagRegSpill::appendToPCOPY(MachineInstr &PCOPY,
+                                    const MachineOperand &Def,
+                                    const MachineOperand &Use) {
+  // PCOPY stores all defs before all uses. These copies are bounded by the
+  // residency chosen by spilling, so shifting the uses for each new def is
+  // small.
+  if (PCOPY.getNumOperands())
+    PCOPY.insert(PCOPY.operands_begin() + PCOPY.getNumExplicitDefs(), Def);
+  else
+    PCOPY.addOperand(*PCOPY.getMF(), Def);
+  PCOPY.addOperand(*PCOPY.getMF(), Use);
+  Changed = true;
 }
 
 int MOSImagRegSpill::getOrCreateSpillSlot(Register Reg) {
