@@ -16,11 +16,12 @@
 /// This pass handles the MIR that MOSImagRegSpill accepts, along with the
 /// transfer code that pass inserts: early-clobber scratch definitions,
 /// REG_SEQUENCE, and subregister uses. Instructions are assigned in order using
-/// local interference graphs.
+/// local interference graphs. PCOPY is not yet supported.
 ///
 //===----------------------------------------------------------------------===//
 
 #include "MOSImagRegAssign.h"
+#include "MCTargetDesc/MOSMCTargetDesc.h"
 #include "MOS.h"
 #include "MOSInterferenceGraph.h"
 #include "llvm/CodeGen/LiveIntervals.h"
@@ -89,7 +90,7 @@ bool MOSImagRegAssign::runOnMachineFunction(MachineFunction &MF) {
   VRM = &getAnalysis<VirtRegMapWrapperLegacy>().getVRM();
   LIS = &getAnalysis<LiveIntervalsWrapperPass>().getLIS();
   RCI = &getAnalysis<MachineRegisterClassInfoWrapperPass>().getRCI();
-  Builder.emplace(*LIS);
+  Builder.emplace(MF, *LIS);
 
   assignMBB(MF.front());
 
@@ -98,6 +99,12 @@ bool MOSImagRegAssign::runOnMachineFunction(MachineFunction &MF) {
 }
 
 void MOSImagRegAssign::assignMBB(MachineBasicBlock &MBB) {
+  if (llvm::any_of(MBB, [](const MachineInstr &MI) {
+        return MI.getOpcode() == MOS::PCOPY;
+      }))
+    report_fatal_error("MOSImagRegAssign does not yet support PCOPY", false);
+
+  Builder->reset(MBB);
   Graph.emplace(*MBB.getParent(), *RCI, VRM);
   Builder->beginCapture(*Graph);
   for (auto I = MBB.begin(), E = MBB.end(); I != E;) {
@@ -133,8 +140,9 @@ void MOSImagRegAssign::assignGraph() {
   for (MOSInterferenceGraph::VertexID ID : AssignmentOrder) {
     const MOSInterferenceGraph::Vertex &V = Graph->vertex(ID);
     ArrayRef<MCPhysReg> Candidates = V.candidates();
-    // Choose a location that does not overlap with neighbors assigned so far.
-    LiveRegUnits BlockedUnits = V.neighborAssignedUnits();
+    // Choose a location that overlaps neither physical registers nor neighbors
+    // assigned so far.
+    LiveRegUnits BlockedUnits = V.blockedUnits();
     auto Phys = llvm::find_if(Candidates, [&](MCPhysReg Phys) {
       return BlockedUnits.available(Phys);
     });

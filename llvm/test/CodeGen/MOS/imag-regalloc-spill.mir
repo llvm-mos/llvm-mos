@@ -15,6 +15,7 @@
   define void @repeated_use() "nonreentrant" { ret void }
   define void @mixed_classes() "nonreentrant" { ret void }
   define void @undef_phys() "nonreentrant" { ret void }
+  define void @live_physical() "nonreentrant" { ret void }
 ...
 # Killed inputs and dead results release storage before the next instruction.
 # COPY and REG_SEQUENCE have whole-register operands; subregister indices in
@@ -435,4 +436,77 @@ body: |
     %0:gpr = COPY undef $a
     STAbs %0, 2000
     RTS
+...
+
+# A live physical register occupies its location. The same three values need
+# more spills while $rc2 is live than after its last read.
+---
+name: live_physical
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $rc2
+    ; STATIC-LABEL: name: live_physical
+    ; STATIC: liveins: $rc2
+    ; STATIC-NEXT: {{  $}}
+    ; STATIC-NEXT: [[LDAbs:%[0-9]+]]:gpr = LDAbs 1000
+    ; STATIC-NEXT: STAbs [[LDAbs]], %stack.0 :: (store (s8) into %stack.0)
+    ; STATIC-NEXT: [[LDAbs1:%[0-9]+]]:gpr = LDAbs 1001
+    ; STATIC-NEXT: STAbs [[LDAbs1]], %stack.1 :: (store (s8) into %stack.1)
+    ; STATIC-NEXT: [[LDAbs2:%[0-9]+]]:gpr = LDAbs 1002
+    ; STATIC-NEXT: STAbs [[LDAbs2]], %stack.2 :: (store (s8) into %stack.2)
+    ; STATIC-NEXT: [[LDAbs3:%[0-9]+]]:gpr = LDAbs %stack.0 :: (load (s8) from %stack.0)
+    ; STATIC-NEXT: STAbs [[LDAbs3]], 2000
+    ; STATIC-NEXT: [[LDAbs4:%[0-9]+]]:gpr = LDAbs %stack.1 :: (load (s8) from %stack.1)
+    ; STATIC-NEXT: STAbs [[LDAbs4]], 2001
+    ; STATIC-NEXT: [[LDAbs5:%[0-9]+]]:gpr = LDAbs %stack.2 :: (load (s8) from %stack.2)
+    ; STATIC-NEXT: STAbs [[LDAbs5]], 2002
+    ; STATIC-NEXT: $a = COPY $rc2
+    ; STATIC-NEXT: [[LDAbs6:%[0-9]+]]:gpr = LDAbs 1003
+    ; STATIC-NEXT: [[LDAbs7:%[0-9]+]]:gpr = LDAbs 1004
+    ; STATIC-NEXT: STAbs [[LDAbs6]], %stack.3 :: (store (s8) into %stack.3)
+    ; STATIC-NEXT: [[LDAbs8:%[0-9]+]]:gpr = LDAbs 1005
+    ; STATIC-NEXT: STAbs [[LDAbs7]], %stack.4 :: (store (s8) into %stack.4)
+    ; STATIC-NEXT: [[LDAbs9:%[0-9]+]]:gpr = LDAbs %stack.3 :: (load (s8) from %stack.3)
+    ; STATIC-NEXT: STAbs [[LDAbs9]], 2003
+    ; STATIC-NEXT: [[LDAbs10:%[0-9]+]]:gpr = LDAbs %stack.4 :: (load (s8) from %stack.4)
+    ; STATIC-NEXT: STAbs [[LDAbs10]], 2004
+    ; STATIC-NEXT: STAbs [[LDAbs8]], 2005
+    ; STATIC-NEXT: RTS implicit $a
+    ;
+    ; SOFT-LABEL: name: live_physical
+    ; SOFT: liveins: $rc2
+    ; SOFT-NEXT: {{  $}}
+    ; SOFT-NEXT: [[LDAbs:%[0-9]+]]:gpr = LDAbs 1000
+    ; SOFT-NEXT: [[LDAbs1:%[0-9]+]]:gpr = LDAbs 1001
+    ; SOFT-NEXT: early-clobber %6:imag16 = STStk [[LDAbs]], %stack.0, 0 :: (store (s8) into %stack.0)
+    ; SOFT-NEXT: [[LDAbs2:%[0-9]+]]:gpr = LDAbs 1002
+    ; SOFT-NEXT: early-clobber %7:imag16 = STStk [[LDAbs1]], %stack.1, 0 :: (store (s8) into %stack.1)
+    ; SOFT-NEXT: %8:gpr, early-clobber %9:imag16 = LDStk %stack.0, 0 :: (load (s8) from %stack.0)
+    ; SOFT-NEXT: STAbs %8, 2000
+    ; SOFT-NEXT: %10:gpr, early-clobber %11:imag16 = LDStk %stack.1, 0 :: (load (s8) from %stack.1)
+    ; SOFT-NEXT: STAbs %10, 2001
+    ; SOFT-NEXT: STAbs [[LDAbs2]], 2002
+    ; SOFT-NEXT: $a = COPY $rc2
+    ; SOFT-NEXT: [[LDAbs3:%[0-9]+]]:gpr = LDAbs 1003
+    ; SOFT-NEXT: [[LDAbs4:%[0-9]+]]:gpr = LDAbs 1004
+    ; SOFT-NEXT: [[LDAbs5:%[0-9]+]]:gpr = LDAbs 1005
+    ; SOFT-NEXT: STAbs [[LDAbs3]], 2003
+    ; SOFT-NEXT: STAbs [[LDAbs4]], 2004
+    ; SOFT-NEXT: STAbs [[LDAbs5]], 2005
+    ; SOFT-NEXT: RTS implicit $a
+    %0:gpr = LDAbs 1000
+    %1:gpr = LDAbs 1001
+    %2:gpr = LDAbs 1002
+    STAbs %0, 2000
+    STAbs %1, 2001
+    STAbs %2, 2002
+    $a = COPY $rc2
+    %3:gpr = LDAbs 1003
+    %4:gpr = LDAbs 1004
+    %5:gpr = LDAbs 1005
+    STAbs %3, 2003
+    STAbs %4, 2004
+    STAbs %5, 2005
+    RTS implicit $a
 ...
