@@ -34,7 +34,7 @@
 /// imaginary assignment, so these suffice to reach any allocation.
 ///
 /// Currently, allocation is limited to a single non-looping basic block, and
-/// REG_SEQUENCE is not yet supported.
+/// REG_SEQUENCE and PCOPY are not yet supported.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -254,6 +254,10 @@ private:
                      [](const MachineInstr &MI) { return MI.isRegSequence(); }))
       report_fatal_error("MOSRegAlloc does not yet support REG_SEQUENCE",
                          false);
+    if (llvm::any_of(MBB, [](const MachineInstr &MI) {
+          return MI.getOpcode() == MOS::PCOPY;
+        }))
+      report_fatal_error("MOSRegAlloc does not yet support PCOPY", false);
 
     collectPositions(MBB);
     State Goal = solveMBB(MBB);
