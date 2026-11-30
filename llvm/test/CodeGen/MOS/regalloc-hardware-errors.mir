@@ -2,6 +2,7 @@
 # RUN: not llc -mtriple=mos -run-pass=mos-regalloc -verify-machineinstrs %t/multiple-blocks.mir -o /dev/null 2>&1 | FileCheck %s
 # RUN: not llc -mtriple=mos -run-pass=mos-regalloc -verify-machineinstrs %t/loop.mir -o /dev/null 2>&1 | FileCheck %s
 # RUN: not llc -mtriple=mos -run-pass=mos-regalloc -verify-machineinstrs %t/reg-sequence.mir -o /dev/null 2>&1 | FileCheck %s --check-prefix=REGSEQ
+# RUN: not llc -mtriple=mos -run-pass=mos-regalloc -verify-machineinstrs %t/pcopy.mir -o /dev/null 2>&1 | FileCheck %s --check-prefix=PCOPY
 
 # CHECK: LLVM ERROR: MOSRegAlloc requires a single non-looping basic block
 
@@ -41,4 +42,21 @@ body: |
     %0:gpr = LDImm 1
     %1:gpr = LDImm 2
     %2:imag16 = REG_SEQUENCE %0, %subreg.sublo, %1, %subreg.subhi
+...
+
+# PCOPY: LLVM ERROR: MOSRegAlloc does not yet support PCOPY
+
+#--- pcopy.mir
+---
+name: pcopy
+tracksRegLiveness: true
+registers:
+  - { id: 0, class: gpr, assigned-phys: '$rc2' }
+  - { id: 1, class: gpr, assigned-phys: '$rc3' }
+body: |
+  bb.0:
+    %0:gpr = LDAbs 1000
+    %1:gpr = PCOPY %0
+    STAbs %1, 2000
+    RTS
 ...

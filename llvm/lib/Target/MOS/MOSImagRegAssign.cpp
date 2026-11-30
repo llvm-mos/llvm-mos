@@ -14,9 +14,8 @@
 /// records them in VirtRegMap. It does not insert further spills.
 ///
 /// This pass handles the MIR that MOSImagRegSpill accepts, along with the
-/// transfer code that pass inserts: early-clobber scratch definitions,
-/// REG_SEQUENCE, and subregister uses. Instructions are assigned in order using
-/// local interference graphs. PCOPY is not yet supported.
+/// transfer code that pass inserts. Instructions are assigned in order using
+/// local interference graphs.
 ///
 //===----------------------------------------------------------------------===//
 
@@ -71,7 +70,8 @@ private:
   void assignMBB(MachineBasicBlock &MBB);
 
   // Assign the registers defined by a nonempty, contiguous range. The builder
-  // must be capturing Graph at the range's beginning.
+  // must be capturing Graph at the range's beginning. PCOPY results wait for
+  // the constraints of the following instruction, so a range includes both.
   void assignMIs(iterator_range<MachineBasicBlock::iterator> Instructions);
 
   // Assign the registers mentioned in the current interference graph.
@@ -99,11 +99,6 @@ bool MOSImagRegAssign::runOnMachineFunction(MachineFunction &MF) {
 }
 
 void MOSImagRegAssign::assignMBB(MachineBasicBlock &MBB) {
-  if (llvm::any_of(MBB, [](const MachineInstr &MI) {
-        return MI.getOpcode() == MOS::PCOPY;
-      }))
-    report_fatal_error("MOSImagRegAssign does not yet support PCOPY", false);
-
   Builder->reset(MBB);
   Graph.emplace(*MBB.getParent(), *RCI, VRM);
   Builder->beginCapture(*Graph);
@@ -113,7 +108,13 @@ void MOSImagRegAssign::assignMBB(MachineBasicBlock &MBB) {
       continue;
     }
     auto End = std::next(I);
-    if (I->isTerminator()) {
+    // A split's destinations must remain unassigned until the constraints
+    // that required the split have entered the graph. Include the next
+    // instruction.
+    if (I->getOpcode() == MOS::PCOPY) {
+      assert(End != E && "expected a constrained instruction after a split");
+      End = End->isTerminator() ? E : std::next(End);
+    } else if (I->isTerminator()) {
       // Terminators remain contiguous and receive assignments together.
       End = E;
     }
