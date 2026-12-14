@@ -101,7 +101,7 @@ struct Alloc {
 
   /// Whether imaginary storage is guaranteed to contain the live value Value.
   bool isImagRegValid(Register Value) const {
-    const auto *I = llvm::find(Regs, Value);
+    auto I = llvm::find(Regs, Value);
     return I == Regs.end() || ImagRegsValid[I - Regs.begin()];
   }
 
