@@ -337,7 +337,27 @@ bool InlineAsmLowering::lowerInlineAsm(
 
     switch (OpInfo.Type) {
     case InlineAsm::isOutput:
+      // An address constraint (e.g. "p") passes an address to the asm, which
+      // only an input has.
+      if (OpInfo.ConstraintType == TargetLowering::C_Address) {
+        emitInlineAsmError(MIRBuilder, Call,
+                           "cannot handle address constraint '" +
+                               Twine(OpInfo.ConstraintCode) + "' for an output",
+                           GetOrCreateVRegs(Call));
+        return true;
+      }
+
       if (OpInfo.ConstraintType == TargetLowering::C_Memory) {
+        // A direct output is the call's result, with no address to write to.
+        if (!OpInfo.isIndirect) {
+          emitInlineAsmError(MIRBuilder, Call,
+                             "cannot handle direct memory outputs for "
+                             "constraint '" +
+                                 Twine(OpInfo.ConstraintCode) + "'",
+                             GetOrCreateVRegs(Call));
+          return true;
+        }
+
         const InlineAsm::ConstraintCode ConstraintID =
             TLI->getInlineAsmMemConstraint(OpInfo.ConstraintCode);
         assert(ConstraintID != InlineAsm::ConstraintCode::Unknown &&
@@ -407,26 +427,11 @@ bool InlineAsmLowering::lowerInlineAsm(
         unsigned InstFlagIdx = StartIdx;
         for (unsigned i = 0; i < DefIdx; ++i)
           InstFlagIdx += getNumOpRegs(*Inst, InstFlagIdx) + 1;
-        unsigned NumOpRegs = getNumOpRegs(*Inst, InstFlagIdx);
-        // FIXME: This assertion limits inline asm tied operands to single-
-        // register values. Targets with narrow registers (e.g., MOS 6502 with
-        // 8-bit registers) require multiple registers for larger types like
-        // i16 or i32. For example, MOS needs 4 registers for an i32. When
-        // this assertion fires, the tied operand constraint (e.g., "0" in
-        // "=r,0") refers to a multi-register output, which this code cannot
-        // handle. To support such targets, this code would need to be
-        // generalized to tie multiple input registers to multiple output
-        // registers. Until then, inline asm with tied constraints only works
-        // for types that fit in a single register on the target.
-        if (NumOpRegs != 1) {
-          LLVM_DEBUG(dbgs() << "Matching input constraint: DefIdx=" << DefIdx
-                            << " InstFlagIdx=" << InstFlagIdx
-                            << " NumOpRegs=" << NumOpRegs
-                            << " (expected 1)\n");
-          LLVM_DEBUG(dbgs() << "Instruction: " << *Inst << "\n");
+        if (getNumOpRegs(*Inst, InstFlagIdx) != 1) {
+          LLVM_DEBUG(dbgs() << "Matching input constraints with multiple "
+                               "registers are not supported yet\n");
+          return false;
         }
-        assert(NumOpRegs == 1 && "Wrong flag: multi-register tied operands "
-                                 "not supported in GlobalISel inline asm");
 
         const InlineAsm::Flag MatchedOperandFlag(Inst->getOperand(InstFlagIdx).getImm());
         if (MatchedOperandFlag.isMemKind()) {
@@ -595,6 +600,15 @@ bool InlineAsmLowering::lowerInlineAsm(
     }
 
     case InlineAsm::isClobber: {
+      // A clobber picks an address constraint if one of its alternatives is
+      // "p" (e.g. "~{cc}p"), but there's no address to pass to the asm.
+      if (OpInfo.ConstraintType == TargetLowering::C_Address) {
+        emitInlineAsmError(MIRBuilder, Call,
+                           "cannot handle address constraint '" +
+                               Twine(OpInfo.ConstraintCode) + "' for a clobber",
+                           GetOrCreateVRegs(Call));
+        return true;
+      }
 
       const unsigned NumRegs = OpInfo.Regs.size();
       if (NumRegs > 0) {

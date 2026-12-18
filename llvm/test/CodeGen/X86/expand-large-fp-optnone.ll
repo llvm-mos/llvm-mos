@@ -126,9 +126,10 @@ define double @main(i224 %0) #0 {
 ; CHECK-NEXT:    movq %rbx, %r12
 ; CHECK-NEXT:    movq {{[-0-9]+}}(%r{{[sb]}}p), %r13 # 8-byte Reload
 ; CHECK-NEXT:    shrdq %cl, %r13, %r12
+; CHECK-NEXT:    movq %r12, {{[-0-9]+}}(%r{{[sb]}}p) # 8-byte Spill
 ; CHECK-NEXT:    movb %r8b, %cl
 ; CHECK-NEXT:    shrq %cl, %r14
-; CHECK-NEXT:    movq %r14, {{[-0-9]+}}(%r{{[sb]}}p) # 8-byte Spill
+; CHECK-NEXT:    movq %r14, %r12
 ; CHECK-NEXT:    movb %r8b, %cl
 ; CHECK-NEXT:    shrdq %cl, %rbx, %r15
 ; CHECK-NEXT:    addb $55, %al
@@ -168,9 +169,9 @@ define double @main(i224 %0) #0 {
 ; CHECK-NEXT:    setne %al
 ; CHECK-NEXT:    orq %rax, %r15
 ; CHECK-NEXT:    movq %r15, %rdi
-; CHECK-NEXT:    movq %r12, %rsi
+; CHECK-NEXT:    movq {{[-0-9]+}}(%r{{[sb]}}p), %rsi # 8-byte Reload
 ; CHECK-NEXT:    movq {{[-0-9]+}}(%r{{[sb]}}p), %rdx # 8-byte Reload
-; CHECK-NEXT:    movq {{[-0-9]+}}(%r{{[sb]}}p), %rcx # 8-byte Reload
+; CHECK-NEXT:    movq %r12, %rcx
 ; CHECK-NEXT:    jmp .LBB0_6
 ; CHECK-NEXT:  .LBB0_6: # %itofp-sw-epilog
 ; CHECK-NEXT:    movl %edi, %eax

@@ -137,6 +137,7 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; MUBUF-NEXT:    s_mov_b32 s4, s33
 ; MUBUF-NEXT:    s_mov_b32 s33, s32
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[6:7], -1
+; MUBUF-NEXT:    buffer_store_dword v62, off, s[0:3], s33 ; 4-byte Folded Spill
 ; MUBUF-NEXT:    buffer_store_dword v40, off, s[0:3], s33 offset:4 ; 4-byte Folded Spill
 ; MUBUF-NEXT:    buffer_store_dword v41, off, s[0:3], s33 offset:8 ; 4-byte Folded Spill
 ; MUBUF-NEXT:    s_mov_b64 exec, s[6:7]
@@ -152,23 +153,16 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; MUBUF-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; MUBUF-NEXT:    v_writelane_b32 v41, s4, 0
 ; MUBUF-NEXT:    v_writelane_b32 v41, s5, 1
-; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; MUBUF-NEXT:    buffer_store_dword v41, off, s[0:3], s33 ; 4-byte Folded Spill
-; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
 ; MUBUF-NEXT:    v_readlane_b32 s4, v41, 0
 ; MUBUF-NEXT:    v_readlane_b32 s5, v41, 1
+; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
+; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
 ; MUBUF-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; MUBUF-NEXT:    ;;#ASMSTART
 ; MUBUF-NEXT:    ;;#ASMEND
-; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; MUBUF-NEXT:    buffer_load_dword v41, off, s[0:3], s33 ; 4-byte Folded Reload
-; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
-; MUBUF-NEXT:    s_waitcnt vmcnt(0)
 ; MUBUF-NEXT:    v_readlane_b32 s4, v41, 0
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; MUBUF-NEXT:    buffer_load_dword v41, off, s[0:3], s33 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
-; MUBUF-NEXT:    s_waitcnt vmcnt(0)
 ; MUBUF-NEXT:    v_readlane_b32 s5, v41, 1
 ; MUBUF-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; MUBUF-NEXT:    v_readlane_b32 s30, v40, 0
@@ -178,6 +172,7 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; MUBUF-NEXT:    v_readlane_b32 s34, v40, 2
 ; MUBUF-NEXT:    v_readlane_b32 s35, v40, 3
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[6:7], -1
+; MUBUF-NEXT:    buffer_load_dword v62, off, s[0:3], s33 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    buffer_load_dword v40, off, s[0:3], s33 offset:4 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    buffer_load_dword v41, off, s[0:3], s33 offset:8 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    s_mov_b64 exec, s[6:7]
@@ -191,6 +186,7 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; FLATSCR-NEXT:    s_mov_b32 s0, s33
 ; FLATSCR-NEXT:    s_mov_b32 s33, s32
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[2:3], -1
+; FLATSCR-NEXT:    scratch_store_dword off, v62, s33 ; 4-byte Folded Spill
 ; FLATSCR-NEXT:    scratch_store_dword off, v40, s33 offset:4 ; 4-byte Folded Spill
 ; FLATSCR-NEXT:    scratch_store_dword off, v41, s33 offset:8 ; 4-byte Folded Spill
 ; FLATSCR-NEXT:    s_mov_b64 exec, s[2:3]
@@ -206,23 +202,16 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; FLATSCR-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; FLATSCR-NEXT:    v_writelane_b32 v41, s0, 0
 ; FLATSCR-NEXT:    v_writelane_b32 v41, s1, 1
-; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; FLATSCR-NEXT:    scratch_store_dword off, v41, s33 ; 4-byte Folded Spill
-; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
 ; FLATSCR-NEXT:    v_readlane_b32 s0, v41, 0
 ; FLATSCR-NEXT:    v_readlane_b32 s1, v41, 1
+; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
+; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    ;;#ASMSTART
 ; FLATSCR-NEXT:    ;;#ASMEND
-; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; FLATSCR-NEXT:    scratch_load_dword v41, off, s33 ; 4-byte Folded Reload
-; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
-; FLATSCR-NEXT:    s_waitcnt vmcnt(0)
 ; FLATSCR-NEXT:    v_readlane_b32 s0, v41, 0
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
-; FLATSCR-NEXT:    scratch_load_dword v41, off, s33 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
-; FLATSCR-NEXT:    s_waitcnt vmcnt(0)
 ; FLATSCR-NEXT:    v_readlane_b32 s1, v41, 1
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    v_readlane_b32 s30, v40, 0
@@ -232,6 +221,7 @@ define void @test_func_call_external_void_func_void_clobber_s30_s31_call_externa
 ; FLATSCR-NEXT:    v_readlane_b32 s34, v40, 2
 ; FLATSCR-NEXT:    v_readlane_b32 s35, v40, 3
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[2:3], -1
+; FLATSCR-NEXT:    scratch_load_dword v62, off, s33 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    scratch_load_dword v40, off, s33 offset:4 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    scratch_load_dword v41, off, s33 offset:8 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    s_mov_b64 exec, s[2:3]
@@ -411,15 +401,15 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN1-NEXT:    s_mov_b32 flat_scratch_lo, s13
 ; RUN1-NEXT:    s_mov_b32 s13, s15
 ; RUN1-NEXT:    s_mov_b32 s12, s14
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def vcc
+; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_getpc_b64 s[18:19]
 ; RUN1-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN1-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN1-NEXT:    v_or_b32_e32 v31, v0, v2
 ; RUN1-NEXT:    s_mov_b32 s14, s16
 ; RUN1-NEXT:    s_mov_b32 s32, 0
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def vcc
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN1-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN1-NEXT:    flat_load_dword v0, v[0:1] glc
@@ -446,15 +436,15 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN2-NEXT:    s_mov_b32 flat_scratch_lo, s13
 ; RUN2-NEXT:    s_mov_b32 s13, s15
 ; RUN2-NEXT:    s_mov_b32 s12, s14
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def vcc
+; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_getpc_b64 s[18:19]
 ; RUN2-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN2-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN2-NEXT:    v_or_b32_e32 v31, v0, v2
 ; RUN2-NEXT:    s_mov_b32 s14, s16
 ; RUN2-NEXT:    s_mov_b32 s32, 0
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def vcc
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN2-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN2-NEXT:    flat_load_dword v0, v[0:1] glc
@@ -479,24 +469,24 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN3-NEXT:    v_lshlrev_b32_e32 v1, 10, v1
 ; RUN3-NEXT:    s_mov_b32 s13, s15
 ; RUN3-NEXT:    s_mov_b32 s12, s14
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def vcc
+; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_getpc_b64 s[18:19]
 ; RUN3-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN3-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN3-NEXT:    v_or3_b32 v31, v0, v1, v2
 ; RUN3-NEXT:    s_mov_b32 s14, s16
 ; RUN3-NEXT:    s_mov_b32 s32, 0
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def vcc
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN3-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN3-NEXT:    global_load_dword v0, v[0:1], off glc
 ; RUN3-NEXT:    s_waitcnt vmcnt(0)
 ; RUN3-NEXT:    s_mov_b64 vcc, s[34:35]
 ; RUN3-NEXT:    global_load_dword v0, v[0:1], off glc
+; RUN3-NEXT:    ; kill: killed $vgpr0_vgpr1
+; RUN3-NEXT:    ; kill: killed $vgpr0_vgpr1
 ; RUN3-NEXT:    s_waitcnt vmcnt(0)
-; RUN3-NEXT:    ; kill: killed $vgpr0_vgpr1
-; RUN3-NEXT:    ; kill: killed $vgpr0_vgpr1
 ; RUN3-NEXT:    ;;#ASMSTART
 ; RUN3-NEXT:    ; use vcc
 ; RUN3-NEXT:    ;;#ASMEND
@@ -514,6 +504,9 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN4-NEXT:    s_mov_b32 s13, s11
 ; RUN4-NEXT:    s_mov_b32 s12, s10
 ; RUN4-NEXT:    s_mov_b64 s[10:11], s[6:7]
+; RUN4-NEXT:    ;;#ASMSTART
+; RUN4-NEXT:    ; def vcc
+; RUN4-NEXT:    ;;#ASMEND
 ; RUN4-NEXT:    s_getpc_b64 s[16:17]
 ; RUN4-NEXT:    s_add_u32 s16, s16, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN4-NEXT:    s_addc_u32 s17, s17, void_func_void_clobber_vcc@rel32@hi+12
@@ -521,18 +514,15 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN4-NEXT:    s_mov_b64 s[4:5], s[0:1]
 ; RUN4-NEXT:    s_mov_b64 s[6:7], s[2:3]
 ; RUN4-NEXT:    s_mov_b32 s32, 0
-; RUN4-NEXT:    ;;#ASMSTART
-; RUN4-NEXT:    ; def vcc
-; RUN4-NEXT:    ;;#ASMEND
 ; RUN4-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN4-NEXT:    s_swappc_b64 s[30:31], s[16:17]
 ; RUN4-NEXT:    global_load_dword v0, v[0:1], off glc
 ; RUN4-NEXT:    s_waitcnt vmcnt(0)
 ; RUN4-NEXT:    s_mov_b64 vcc, s[34:35]
 ; RUN4-NEXT:    global_load_dword v0, v[0:1], off glc
+; RUN4-NEXT:    ; kill: killed $vgpr0_vgpr1
+; RUN4-NEXT:    ; kill: killed $vgpr0_vgpr1
 ; RUN4-NEXT:    s_waitcnt vmcnt(0)
-; RUN4-NEXT:    ; kill: killed $vgpr0_vgpr1
-; RUN4-NEXT:    ; kill: killed $vgpr0_vgpr1
 ; RUN4-NEXT:    ;;#ASMSTART
 ; RUN4-NEXT:    ; use vcc
 ; RUN4-NEXT:    ;;#ASMEND
@@ -552,15 +542,15 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN5-NEXT:    s_mov_b32 flat_scratch_lo, s13
 ; RUN5-NEXT:    s_mov_b32 s13, s15
 ; RUN5-NEXT:    s_mov_b32 s12, s14
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def vcc
+; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    v_or_b32_e32 v31, v0, v1
 ; RUN5-NEXT:    s_getpc_b64 s[18:19]
 ; RUN5-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN5-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN5-NEXT:    s_mov_b32 s14, s16
 ; RUN5-NEXT:    s_mov_b32 s32, 0
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def vcc
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN5-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN5-NEXT:    flat_load_dword v0, v[0:1] glc
@@ -587,15 +577,15 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN6-NEXT:    s_mov_b32 flat_scratch_lo, s13
 ; RUN6-NEXT:    s_mov_b32 s13, s15
 ; RUN6-NEXT:    s_mov_b32 s12, s14
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def vcc
+; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    v_or_b32_e32 v31, v0, v1
 ; RUN6-NEXT:    s_getpc_b64 s[18:19]
 ; RUN6-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN6-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN6-NEXT:    s_mov_b32 s14, s16
 ; RUN6-NEXT:    s_mov_b32 s32, 0
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def vcc
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN6-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN6-NEXT:    flat_load_dword v0, v[0:1] glc
@@ -620,23 +610,23 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN7-NEXT:    v_lshlrev_b32_e32 v2, 20, v2
 ; RUN7-NEXT:    s_mov_b32 s13, s15
 ; RUN7-NEXT:    s_mov_b32 s12, s14
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def vcc
+; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    v_or3_b32 v31, v0, v1, v2
 ; RUN7-NEXT:    s_getpc_b64 s[18:19]
 ; RUN7-NEXT:    s_add_u32 s18, s18, void_func_void_clobber_vcc@rel32@lo+4
 ; RUN7-NEXT:    s_addc_u32 s19, s19, void_func_void_clobber_vcc@rel32@hi+12
 ; RUN7-NEXT:    s_mov_b32 s14, s16
 ; RUN7-NEXT:    s_mov_b32 s32, 0
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def vcc
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN7-NEXT:    s_swappc_b64 s[30:31], s[18:19]
 ; RUN7-NEXT:    global_load_dword v0, v[0:1], off glc
 ; RUN7-NEXT:    s_waitcnt vmcnt(0)
 ; RUN7-NEXT:    s_mov_b64 vcc, s[34:35]
 ; RUN7-NEXT:    global_load_dword v0, v[0:1], off glc
-; RUN7-NEXT:    s_waitcnt vmcnt(0)
 ; RUN7-NEXT:    ; kill: killed $vgpr0_vgpr1
+; RUN7-NEXT:    s_waitcnt vmcnt(0)
 ; RUN7-NEXT:    ;;#ASMSTART
 ; RUN7-NEXT:    ; use vcc
 ; RUN7-NEXT:    ;;#ASMEND
@@ -654,6 +644,9 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN8-NEXT:    s_mov_b32 s13, s11
 ; RUN8-NEXT:    s_mov_b32 s12, s10
 ; RUN8-NEXT:    s_mov_b64 s[10:11], s[6:7]
+; RUN8-NEXT:    ;;#ASMSTART
+; RUN8-NEXT:    ; def vcc
+; RUN8-NEXT:    ;;#ASMEND
 ; RUN8-NEXT:    v_or3_b32 v31, v0, v1, v2
 ; RUN8-NEXT:    s_getpc_b64 s[16:17]
 ; RUN8-NEXT:    s_add_u32 s16, s16, void_func_void_clobber_vcc@rel32@lo+4
@@ -661,17 +654,14 @@ define amdgpu_kernel void @test_call_void_func_void_clobber_vcc(ptr addrspace(1)
 ; RUN8-NEXT:    s_mov_b64 s[4:5], s[0:1]
 ; RUN8-NEXT:    s_mov_b64 s[6:7], s[2:3]
 ; RUN8-NEXT:    s_mov_b32 s32, 0
-; RUN8-NEXT:    ;;#ASMSTART
-; RUN8-NEXT:    ; def vcc
-; RUN8-NEXT:    ;;#ASMEND
 ; RUN8-NEXT:    s_mov_b64 s[34:35], vcc
 ; RUN8-NEXT:    s_swappc_b64 s[30:31], s[16:17]
 ; RUN8-NEXT:    global_load_dword v0, v[0:1], off glc
 ; RUN8-NEXT:    s_waitcnt vmcnt(0)
 ; RUN8-NEXT:    s_mov_b64 vcc, s[34:35]
 ; RUN8-NEXT:    global_load_dword v0, v[0:1], off glc
-; RUN8-NEXT:    s_waitcnt vmcnt(0)
 ; RUN8-NEXT:    ; kill: killed $vgpr0_vgpr1
+; RUN8-NEXT:    s_waitcnt vmcnt(0)
 ; RUN8-NEXT:    ;;#ASMSTART
 ; RUN8-NEXT:    ; use vcc
 ; RUN8-NEXT:    ;;#ASMEND
@@ -691,14 +681,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN1-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN1-NEXT:    s_add_u32 s0, s0, s17
 ; RUN1-NEXT:    s_addc_u32 s1, s1, 0
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def s31
+; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_getpc_b64 s[4:5]
 ; RUN1-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN1-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN1-NEXT:    s_mov_b32 s32, 0
 ; RUN1-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def s31
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_mov_b32 s33, s31
 ; RUN1-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN1-NEXT:    s_mov_b32 s31, s33
@@ -713,14 +703,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN2-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN2-NEXT:    s_add_u32 s0, s0, s17
 ; RUN2-NEXT:    s_addc_u32 s1, s1, 0
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def s31
+; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_getpc_b64 s[4:5]
 ; RUN2-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN2-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN2-NEXT:    s_mov_b32 s32, 0
 ; RUN2-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def s31
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_mov_b32 s33, s31
 ; RUN2-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN2-NEXT:    s_mov_b32 s31, s33
@@ -735,13 +725,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN3-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN3-NEXT:    s_add_u32 s0, s0, s17
 ; RUN3-NEXT:    s_addc_u32 s1, s1, 0
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def s31
+; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_getpc_b64 s[4:5]
 ; RUN3-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN3-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN3-NEXT:    s_mov_b32 s32, 0
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def s31
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_mov_b32 s33, s31
 ; RUN3-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN3-NEXT:    s_mov_b32 s31, s33
@@ -754,13 +744,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; FLATSCR:       ; %bb.0:
 ; FLATSCR-NEXT:    s_add_u32 flat_scratch_lo, s8, s13
 ; FLATSCR-NEXT:    s_addc_u32 flat_scratch_hi, s9, 0
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; def s31
+; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
 ; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
 ; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    s_mov_b32 s32, 0
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; def s31
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_mov_b32 s33, s31
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    s_mov_b32 s31, s33
@@ -775,14 +765,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN5-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN5-NEXT:    s_add_u32 s0, s0, s17
 ; RUN5-NEXT:    s_addc_u32 s1, s1, 0
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def s31
+; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_getpc_b64 s[4:5]
 ; RUN5-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN5-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN5-NEXT:    s_mov_b32 s32, 0
 ; RUN5-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def s31
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_mov_b32 s33, s31
 ; RUN5-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN5-NEXT:    s_mov_b32 s31, s33
@@ -797,14 +787,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN6-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN6-NEXT:    s_add_u32 s0, s0, s17
 ; RUN6-NEXT:    s_addc_u32 s1, s1, 0
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def s31
+; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_getpc_b64 s[4:5]
 ; RUN6-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN6-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN6-NEXT:    s_mov_b32 s32, 0
 ; RUN6-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def s31
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_mov_b32 s33, s31
 ; RUN6-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN6-NEXT:    s_mov_b32 s31, s33
@@ -819,13 +809,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_s31(ptr addrspace
 ; RUN7-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN7-NEXT:    s_add_u32 s0, s0, s17
 ; RUN7-NEXT:    s_addc_u32 s1, s1, 0
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def s31
+; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_getpc_b64 s[4:5]
 ; RUN7-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN7-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN7-NEXT:    s_mov_b32 s32, 0
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def s31
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_mov_b32 s33, s31
 ; RUN7-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN7-NEXT:    s_mov_b32 s31, s33
@@ -846,14 +836,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN1-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN1-NEXT:    s_add_u32 s0, s0, s17
 ; RUN1-NEXT:    s_addc_u32 s1, s1, 0
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def v31
+; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_getpc_b64 s[4:5]
 ; RUN1-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN1-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN1-NEXT:    s_mov_b32 s32, 0
 ; RUN1-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def v31
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN1-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN1-NEXT:    v_mov_b32_e32 v31, v40
@@ -868,14 +858,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN2-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN2-NEXT:    s_add_u32 s0, s0, s17
 ; RUN2-NEXT:    s_addc_u32 s1, s1, 0
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def v31
+; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_getpc_b64 s[4:5]
 ; RUN2-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN2-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN2-NEXT:    s_mov_b32 s32, 0
 ; RUN2-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def v31
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN2-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN2-NEXT:    v_mov_b32_e32 v31, v40
@@ -890,13 +880,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN3-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN3-NEXT:    s_add_u32 s0, s0, s17
 ; RUN3-NEXT:    s_addc_u32 s1, s1, 0
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def v31
+; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_getpc_b64 s[4:5]
 ; RUN3-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN3-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN3-NEXT:    s_mov_b32 s32, 0
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def v31
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN3-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN3-NEXT:    v_mov_b32_e32 v31, v40
@@ -909,13 +899,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; FLATSCR:       ; %bb.0:
 ; FLATSCR-NEXT:    s_add_u32 flat_scratch_lo, s8, s13
 ; FLATSCR-NEXT:    s_addc_u32 flat_scratch_hi, s9, 0
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; def v31
+; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
 ; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
 ; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    s_mov_b32 s32, 0
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; def v31
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    v_mov_b32_e32 v40, v31
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    v_mov_b32_e32 v31, v40
@@ -930,14 +920,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN5-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN5-NEXT:    s_add_u32 s0, s0, s17
 ; RUN5-NEXT:    s_addc_u32 s1, s1, 0
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def v31
+; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_getpc_b64 s[4:5]
 ; RUN5-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN5-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN5-NEXT:    s_mov_b32 s32, 0
 ; RUN5-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def v31
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN5-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN5-NEXT:    v_mov_b32_e32 v31, v40
@@ -952,14 +942,14 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN6-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN6-NEXT:    s_add_u32 s0, s0, s17
 ; RUN6-NEXT:    s_addc_u32 s1, s1, 0
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def v31
+; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_getpc_b64 s[4:5]
 ; RUN6-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN6-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN6-NEXT:    s_mov_b32 s32, 0
 ; RUN6-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def v31
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN6-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN6-NEXT:    v_mov_b32_e32 v31, v40
@@ -974,13 +964,13 @@ define amdgpu_kernel void @test_call_void_func_void_mayclobber_v31(ptr addrspace
 ; RUN7-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN7-NEXT:    s_add_u32 s0, s0, s17
 ; RUN7-NEXT:    s_addc_u32 s1, s1, 0
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def v31
+; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_getpc_b64 s[4:5]
 ; RUN7-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN7-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN7-NEXT:    s_mov_b32 s32, 0
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def v31
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    v_mov_b32_e32 v40, v31
 ; RUN7-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN7-NEXT:    v_mov_b32_e32 v31, v40
@@ -1847,10 +1837,10 @@ define void @callee_saved_sgpr_func() #2 {
 ; MUBUF-NEXT:    v_writelane_b32 v40, s30, 0
 ; MUBUF-NEXT:    s_addk_i32 s32, 0x400
 ; MUBUF-NEXT:    v_writelane_b32 v40, s31, 1
-; MUBUF-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; MUBUF-NEXT:    ;;#ASMSTART
 ; MUBUF-NEXT:    ; def s40
 ; MUBUF-NEXT:    ;;#ASMEND
+; MUBUF-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; MUBUF-NEXT:    v_writelane_b32 v41, s40, 0
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
 ; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
@@ -1893,10 +1883,10 @@ define void @callee_saved_sgpr_func() #2 {
 ; FLATSCR-NEXT:    v_writelane_b32 v40, s30, 0
 ; FLATSCR-NEXT:    s_add_i32 s32, s32, 16
 ; FLATSCR-NEXT:    v_writelane_b32 v40, s31, 1
-; FLATSCR-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; FLATSCR-NEXT:    ;;#ASMSTART
 ; FLATSCR-NEXT:    ; def s40
 ; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    ; implicit-def: $vgpr41 : SGPR spill to VGPR lane
 ; FLATSCR-NEXT:    v_writelane_b32 v41, s40, 0
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
 ; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
@@ -1935,14 +1925,14 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN1-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN1-NEXT:    s_add_u32 s0, s0, s17
 ; RUN1-NEXT:    s_addc_u32 s1, s1, 0
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def s40
+; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_getpc_b64 s[4:5]
 ; RUN1-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN1-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN1-NEXT:    s_mov_b32 s32, 0
 ; RUN1-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def s40
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_mov_b32 s33, s40
 ; RUN1-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN1-NEXT:    ;;#ASMSTART
@@ -1956,14 +1946,14 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN2-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN2-NEXT:    s_add_u32 s0, s0, s17
 ; RUN2-NEXT:    s_addc_u32 s1, s1, 0
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def s40
+; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_getpc_b64 s[4:5]
 ; RUN2-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN2-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN2-NEXT:    s_mov_b32 s32, 0
 ; RUN2-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def s40
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_mov_b32 s33, s40
 ; RUN2-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN2-NEXT:    ;;#ASMSTART
@@ -1977,13 +1967,13 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN3-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN3-NEXT:    s_add_u32 s0, s0, s17
 ; RUN3-NEXT:    s_addc_u32 s1, s1, 0
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def s40
+; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_getpc_b64 s[4:5]
 ; RUN3-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN3-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN3-NEXT:    s_mov_b32 s32, 0
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def s40
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_mov_b32 s33, s40
 ; RUN3-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN3-NEXT:    ;;#ASMSTART
@@ -1995,13 +1985,13 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; FLATSCR:       ; %bb.0:
 ; FLATSCR-NEXT:    s_add_u32 flat_scratch_lo, s8, s13
 ; FLATSCR-NEXT:    s_addc_u32 flat_scratch_hi, s9, 0
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; def s40
+; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
 ; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
 ; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    s_mov_b32 s32, 0
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; def s40
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_mov_b32 s33, s40
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    ;;#ASMSTART
@@ -2015,14 +2005,14 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN5-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN5-NEXT:    s_add_u32 s0, s0, s17
 ; RUN5-NEXT:    s_addc_u32 s1, s1, 0
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def s40
+; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_getpc_b64 s[4:5]
 ; RUN5-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN5-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN5-NEXT:    s_mov_b32 s32, 0
 ; RUN5-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def s40
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_mov_b32 s33, s40
 ; RUN5-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN5-NEXT:    ;;#ASMSTART
@@ -2036,14 +2026,14 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN6-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN6-NEXT:    s_add_u32 s0, s0, s17
 ; RUN6-NEXT:    s_addc_u32 s1, s1, 0
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def s40
+; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_getpc_b64 s[4:5]
 ; RUN6-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN6-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN6-NEXT:    s_mov_b32 s32, 0
 ; RUN6-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def s40
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_mov_b32 s33, s40
 ; RUN6-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN6-NEXT:    ;;#ASMSTART
@@ -2057,13 +2047,13 @@ define amdgpu_kernel void @callee_saved_sgpr_kernel() #2 {
 ; RUN7-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN7-NEXT:    s_add_u32 s0, s0, s17
 ; RUN7-NEXT:    s_addc_u32 s1, s1, 0
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def s40
+; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_getpc_b64 s[4:5]
 ; RUN7-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN7-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN7-NEXT:    s_mov_b32 s32, 0
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def s40
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_mov_b32 s33, s40
 ; RUN7-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN7-NEXT:    ;;#ASMSTART
@@ -2095,19 +2085,19 @@ define void @callee_saved_sgpr_vgpr_func() #2 {
 ; MUBUF-NEXT:    buffer_store_dword v40, off, s[0:3], s33 ; 4-byte Folded Spill
 ; MUBUF-NEXT:    v_writelane_b32 v41, s30, 0
 ; MUBUF-NEXT:    v_writelane_b32 v41, s31, 1
-; MUBUF-NEXT:    ; implicit-def: $vgpr42 : SGPR spill to VGPR lane
 ; MUBUF-NEXT:    ;;#ASMSTART
 ; MUBUF-NEXT:    ; def s40
 ; MUBUF-NEXT:    ;;#ASMEND
+; MUBUF-NEXT:    ; implicit-def: $vgpr42 : SGPR spill to VGPR lane
 ; MUBUF-NEXT:    v_writelane_b32 v42, s40, 0
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[34:35], -1
 ; MUBUF-NEXT:    s_mov_b64 exec, s[34:35]
-; MUBUF-NEXT:    s_getpc_b64 s[4:5]
-; MUBUF-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
-; MUBUF-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; MUBUF-NEXT:    ;;#ASMSTART
 ; MUBUF-NEXT:    ; def v40
 ; MUBUF-NEXT:    ;;#ASMEND
+; MUBUF-NEXT:    s_getpc_b64 s[4:5]
+; MUBUF-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
+; MUBUF-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; MUBUF-NEXT:    buffer_store_dword v40, off, s[0:3], s33 offset:8 ; 4-byte Folded Spill
 ; MUBUF-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; MUBUF-NEXT:    v_readlane_b32 s4, v42, 0
@@ -2115,17 +2105,17 @@ define void @callee_saved_sgpr_vgpr_func() #2 {
 ; MUBUF-NEXT:    ; use s4
 ; MUBUF-NEXT:    ;;#ASMEND
 ; MUBUF-NEXT:    buffer_load_dword v0, off, s[0:3], s33 offset:8 ; 4-byte Folded Reload
-; MUBUF-NEXT:    s_waitcnt vmcnt(0)
-; MUBUF-NEXT:    ;;#ASMSTART
-; MUBUF-NEXT:    ; use v0
-; MUBUF-NEXT:    ;;#ASMEND
-; MUBUF-NEXT:    buffer_load_dword v40, off, s[0:3], s33 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    v_readlane_b32 s30, v41, 0
 ; MUBUF-NEXT:    v_readlane_b32 s31, v41, 1
 ; MUBUF-NEXT:    s_mov_b32 s32, s33
 ; MUBUF-NEXT:    v_readlane_b32 s4, v41, 4
 ; MUBUF-NEXT:    v_readlane_b32 s34, v41, 2
 ; MUBUF-NEXT:    v_readlane_b32 s35, v41, 3
+; MUBUF-NEXT:    s_waitcnt vmcnt(0)
+; MUBUF-NEXT:    ;;#ASMSTART
+; MUBUF-NEXT:    ; use v0
+; MUBUF-NEXT:    ;;#ASMEND
+; MUBUF-NEXT:    buffer_load_dword v40, off, s[0:3], s33 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    s_or_saveexec_b64 s[6:7], -1
 ; MUBUF-NEXT:    buffer_load_dword v62, off, s[0:3], s33 offset:4 ; 4-byte Folded Reload
 ; MUBUF-NEXT:    buffer_load_dword v41, off, s[0:3], s33 offset:12 ; 4-byte Folded Reload
@@ -2152,19 +2142,19 @@ define void @callee_saved_sgpr_vgpr_func() #2 {
 ; FLATSCR-NEXT:    scratch_store_dword off, v40, s33 ; 4-byte Folded Spill
 ; FLATSCR-NEXT:    v_writelane_b32 v41, s30, 0
 ; FLATSCR-NEXT:    v_writelane_b32 v41, s31, 1
-; FLATSCR-NEXT:    ; implicit-def: $vgpr42 : SGPR spill to VGPR lane
 ; FLATSCR-NEXT:    ;;#ASMSTART
 ; FLATSCR-NEXT:    ; def s40
 ; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    ; implicit-def: $vgpr42 : SGPR spill to VGPR lane
 ; FLATSCR-NEXT:    v_writelane_b32 v42, s40, 0
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[34:35], -1
 ; FLATSCR-NEXT:    s_mov_b64 exec, s[34:35]
-; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
-; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
-; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    ;;#ASMSTART
 ; FLATSCR-NEXT:    ; def v40
 ; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
+; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
+; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    scratch_store_dword off, v40, s33 offset:8 ; 4-byte Folded Spill
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    v_readlane_b32 s0, v42, 0
@@ -2172,17 +2162,17 @@ define void @callee_saved_sgpr_vgpr_func() #2 {
 ; FLATSCR-NEXT:    ; use s0
 ; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    scratch_load_dword v0, off, s33 offset:8 ; 4-byte Folded Reload
-; FLATSCR-NEXT:    s_waitcnt vmcnt(0)
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; use v0
-; FLATSCR-NEXT:    ;;#ASMEND
-; FLATSCR-NEXT:    scratch_load_dword v40, off, s33 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    v_readlane_b32 s30, v41, 0
 ; FLATSCR-NEXT:    v_readlane_b32 s31, v41, 1
 ; FLATSCR-NEXT:    s_mov_b32 s32, s33
 ; FLATSCR-NEXT:    v_readlane_b32 s0, v41, 4
 ; FLATSCR-NEXT:    v_readlane_b32 s34, v41, 2
 ; FLATSCR-NEXT:    v_readlane_b32 s35, v41, 3
+; FLATSCR-NEXT:    s_waitcnt vmcnt(0)
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; use v0
+; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    scratch_load_dword v40, off, s33 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    s_or_saveexec_b64 s[2:3], -1
 ; FLATSCR-NEXT:    scratch_load_dword v62, off, s33 offset:4 ; 4-byte Folded Reload
 ; FLATSCR-NEXT:    scratch_load_dword v41, off, s33 offset:12 ; 4-byte Folded Reload
@@ -2206,18 +2196,18 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN1-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN1-NEXT:    s_add_u32 s0, s0, s17
 ; RUN1-NEXT:    s_addc_u32 s1, s1, 0
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def s40
+; RUN1-NEXT:    ;;#ASMEND
+; RUN1-NEXT:    ;;#ASMSTART
+; RUN1-NEXT:    ; def v32
+; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_getpc_b64 s[4:5]
 ; RUN1-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN1-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN1-NEXT:    s_mov_b32 s32, 0
 ; RUN1-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def s40
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    s_mov_b32 s33, s40
-; RUN1-NEXT:    ;;#ASMSTART
-; RUN1-NEXT:    ; def v32
-; RUN1-NEXT:    ;;#ASMEND
 ; RUN1-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN1-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN1-NEXT:    ;;#ASMSTART
@@ -2234,18 +2224,18 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN2-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN2-NEXT:    s_add_u32 s0, s0, s17
 ; RUN2-NEXT:    s_addc_u32 s1, s1, 0
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def s40
+; RUN2-NEXT:    ;;#ASMEND
+; RUN2-NEXT:    ;;#ASMSTART
+; RUN2-NEXT:    ; def v32
+; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_getpc_b64 s[4:5]
 ; RUN2-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN2-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN2-NEXT:    s_mov_b32 s32, 0
 ; RUN2-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def s40
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    s_mov_b32 s33, s40
-; RUN2-NEXT:    ;;#ASMSTART
-; RUN2-NEXT:    ; def v32
-; RUN2-NEXT:    ;;#ASMEND
 ; RUN2-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN2-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN2-NEXT:    ;;#ASMSTART
@@ -2262,17 +2252,17 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN3-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN3-NEXT:    s_add_u32 s0, s0, s17
 ; RUN3-NEXT:    s_addc_u32 s1, s1, 0
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def s40
+; RUN3-NEXT:    ;;#ASMEND
+; RUN3-NEXT:    ;;#ASMSTART
+; RUN3-NEXT:    ; def v32
+; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_getpc_b64 s[4:5]
 ; RUN3-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN3-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN3-NEXT:    s_mov_b32 s32, 0
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def s40
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    s_mov_b32 s33, s40
-; RUN3-NEXT:    ;;#ASMSTART
-; RUN3-NEXT:    ; def v32
-; RUN3-NEXT:    ;;#ASMEND
 ; RUN3-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN3-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN3-NEXT:    ;;#ASMSTART
@@ -2287,17 +2277,17 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; FLATSCR:       ; %bb.0:
 ; FLATSCR-NEXT:    s_add_u32 flat_scratch_lo, s8, s13
 ; FLATSCR-NEXT:    s_addc_u32 flat_scratch_hi, s9, 0
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; def s40
+; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; def v32
+; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_getpc_b64 s[0:1]
 ; FLATSCR-NEXT:    s_add_u32 s0, s0, external_void_func_void@rel32@lo+4
 ; FLATSCR-NEXT:    s_addc_u32 s1, s1, external_void_func_void@rel32@hi+12
 ; FLATSCR-NEXT:    s_mov_b32 s32, 0
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; def s40
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    s_mov_b32 s33, s40
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; def v32
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    v_mov_b32_e32 v40, v32
 ; FLATSCR-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; FLATSCR-NEXT:    ;;#ASMSTART
@@ -2314,18 +2304,18 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN5-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN5-NEXT:    s_add_u32 s0, s0, s17
 ; RUN5-NEXT:    s_addc_u32 s1, s1, 0
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def s40
+; RUN5-NEXT:    ;;#ASMEND
+; RUN5-NEXT:    ;;#ASMSTART
+; RUN5-NEXT:    ; def v32
+; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_getpc_b64 s[4:5]
 ; RUN5-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN5-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN5-NEXT:    s_mov_b32 s32, 0
 ; RUN5-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def s40
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    s_mov_b32 s33, s40
-; RUN5-NEXT:    ;;#ASMSTART
-; RUN5-NEXT:    ; def v32
-; RUN5-NEXT:    ;;#ASMEND
 ; RUN5-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN5-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN5-NEXT:    ;;#ASMSTART
@@ -2342,18 +2332,18 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN6-NEXT:    s_lshr_b32 flat_scratch_hi, s12, 8
 ; RUN6-NEXT:    s_add_u32 s0, s0, s17
 ; RUN6-NEXT:    s_addc_u32 s1, s1, 0
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def s40
+; RUN6-NEXT:    ;;#ASMEND
+; RUN6-NEXT:    ;;#ASMSTART
+; RUN6-NEXT:    ; def v32
+; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_getpc_b64 s[4:5]
 ; RUN6-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN6-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN6-NEXT:    s_mov_b32 s32, 0
 ; RUN6-NEXT:    s_mov_b32 flat_scratch_lo, s13
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def s40
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    s_mov_b32 s33, s40
-; RUN6-NEXT:    ;;#ASMSTART
-; RUN6-NEXT:    ; def v32
-; RUN6-NEXT:    ;;#ASMEND
 ; RUN6-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN6-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN6-NEXT:    ;;#ASMSTART
@@ -2370,17 +2360,17 @@ define amdgpu_kernel void @callee_saved_sgpr_vgpr_kernel() #2 {
 ; RUN7-NEXT:    s_addc_u32 flat_scratch_hi, s13, 0
 ; RUN7-NEXT:    s_add_u32 s0, s0, s17
 ; RUN7-NEXT:    s_addc_u32 s1, s1, 0
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def s40
+; RUN7-NEXT:    ;;#ASMEND
+; RUN7-NEXT:    ;;#ASMSTART
+; RUN7-NEXT:    ; def v32
+; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_getpc_b64 s[4:5]
 ; RUN7-NEXT:    s_add_u32 s4, s4, external_void_func_void@rel32@lo+4
 ; RUN7-NEXT:    s_addc_u32 s5, s5, external_void_func_void@rel32@hi+12
 ; RUN7-NEXT:    s_mov_b32 s32, 0
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def s40
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    s_mov_b32 s33, s40
-; RUN7-NEXT:    ;;#ASMSTART
-; RUN7-NEXT:    ; def v32
-; RUN7-NEXT:    ;;#ASMEND
 ; RUN7-NEXT:    v_mov_b32_e32 v40, v32
 ; RUN7-NEXT:    s_swappc_b64 s[30:31], s[4:5]
 ; RUN7-NEXT:    ;;#ASMSTART

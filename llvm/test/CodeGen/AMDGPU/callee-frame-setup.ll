@@ -381,12 +381,6 @@ define void @callee_func_sgpr_spill_no_calls(i32 %in) #0 {
 ; MUBUF-NEXT:    ; use s[4:19]
 ; MUBUF-NEXT:    ;;#ASMEND
 ; MUBUF-NEXT:    v_readlane_b32 s4, v41, 32
-; MUBUF-NEXT:    ;;#ASMSTART
-; MUBUF-NEXT:    ; use s[20:27]
-; MUBUF-NEXT:    ;;#ASMEND
-; MUBUF-NEXT:    ;;#ASMSTART
-; MUBUF-NEXT:    ; use s[28:29]
-; MUBUF-NEXT:    ;;#ASMEND
 ; MUBUF-NEXT:    v_readlane_b32 s5, v41, 33
 ; MUBUF-NEXT:    v_readlane_b32 s6, v41, 34
 ; MUBUF-NEXT:    v_readlane_b32 s7, v41, 35
@@ -402,6 +396,12 @@ define void @callee_func_sgpr_spill_no_calls(i32 %in) #0 {
 ; MUBUF-NEXT:    v_readlane_b32 s17, v41, 45
 ; MUBUF-NEXT:    v_readlane_b32 s18, v41, 46
 ; MUBUF-NEXT:    v_readlane_b32 s19, v41, 47
+; MUBUF-NEXT:    ;;#ASMSTART
+; MUBUF-NEXT:    ; use s[20:27]
+; MUBUF-NEXT:    ;;#ASMEND
+; MUBUF-NEXT:    ;;#ASMSTART
+; MUBUF-NEXT:    ; use s[28:29]
+; MUBUF-NEXT:    ;;#ASMEND
 ; MUBUF-NEXT:    ;;#ASMSTART
 ; MUBUF-NEXT:    ; use s[4:19]
 ; MUBUF-NEXT:    ;;#ASMEND
@@ -548,13 +548,6 @@ define void @callee_func_sgpr_spill_no_calls(i32 %in) #0 {
 ; FLATSCR-NEXT:    ; use s[0:15]
 ; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    v_readlane_b32 s0, v41, 32
-; FLATSCR-NEXT:    v_readlane_b32 s30, v40, 0
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; use s[16:23]
-; FLATSCR-NEXT:    ;;#ASMEND
-; FLATSCR-NEXT:    ;;#ASMSTART
-; FLATSCR-NEXT:    ; use s[24:25]
-; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    v_readlane_b32 s1, v41, 33
 ; FLATSCR-NEXT:    v_readlane_b32 s2, v41, 34
 ; FLATSCR-NEXT:    v_readlane_b32 s3, v41, 35
@@ -570,6 +563,13 @@ define void @callee_func_sgpr_spill_no_calls(i32 %in) #0 {
 ; FLATSCR-NEXT:    v_readlane_b32 s13, v41, 45
 ; FLATSCR-NEXT:    v_readlane_b32 s14, v41, 46
 ; FLATSCR-NEXT:    v_readlane_b32 s15, v41, 47
+; FLATSCR-NEXT:    v_readlane_b32 s30, v40, 0
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; use s[16:23]
+; FLATSCR-NEXT:    ;;#ASMEND
+; FLATSCR-NEXT:    ;;#ASMSTART
+; FLATSCR-NEXT:    ; use s[24:25]
+; FLATSCR-NEXT:    ;;#ASMEND
 ; FLATSCR-NEXT:    ;;#ASMSTART
 ; FLATSCR-NEXT:    ; use s[0:15]
 ; FLATSCR-NEXT:    ;;#ASMEND

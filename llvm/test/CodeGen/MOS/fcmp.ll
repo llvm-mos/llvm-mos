@@ -138,11 +138,13 @@ define i1 @one_f32(float %a, float %b) {
 ; CHECK-NEXT:    sbc #0
 ; CHECK-NEXT:    lda __rc3
 ; CHECK-NEXT:    sbc #0
+; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    bvc .LBB3_2
 ; CHECK-NEXT:  ; %bb.1: ; %entry
 ; CHECK-NEXT:    eor #128
+; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:  .LBB3_2: ; %entry
-; CHECK-NEXT:    tax
+; CHECK-NEXT:    lda __rc2
 ; CHECK-NEXT:    bpl .LBB3_4
 ; CHECK-NEXT:  ; %bb.3: ; %entry
 ; CHECK-NEXT:    ldx #0
@@ -428,11 +430,13 @@ define i1 @ugt_f64(double %a, double %b) {
 ; CHECK-NEXT:    sbc #0
 ; CHECK-NEXT:    lda __rc3
 ; CHECK-NEXT:    sbc #0
+; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    bvc .LBB7_2
 ; CHECK-NEXT:  ; %bb.1: ; %entry
 ; CHECK-NEXT:    eor #128
+; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:  .LBB7_2: ; %entry
-; CHECK-NEXT:    tax
+; CHECK-NEXT:    lda __rc2
 ; CHECK-NEXT:    bpl .LBB7_4
 ; CHECK-NEXT:  ; %bb.3: ; %entry
 ; CHECK-NEXT:    lda #0

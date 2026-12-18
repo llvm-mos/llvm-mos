@@ -45,7 +45,7 @@ class XO65Enclave;
 class XO65File;
 class ELFFileBase;
 class SharedFile;
-class InputSectionBase;
+class InputSection;
 class EhInputSection;
 class DebugFrameInputSection;
 class Defined;
@@ -71,7 +71,6 @@ class GotPltSection;
 class GotSection;
 class HashTableSection;
 class IgotPltSection;
-class InputSection;
 class IpltSection;
 class MemtagAndroidNote;
 class MemtagGlobalDescriptors;
@@ -222,8 +221,8 @@ private:
   void loadFiles();
   void inferMachineType();
   void waitForLTOCleanup();
-  template <class ELFT> void link(llvm::opt::InputArgList &args);
-  template <class ELFT> void compileBitcodeFiles(bool skipLinkedOutput);
+  void link(llvm::opt::InputArgList &args);
+  void compileBitcodeFiles(bool skipLinkedOutput);
   // True if we are in --whole-archive and --no-whole-archive.
   bool inWholeArchive = false;
 
@@ -310,6 +309,7 @@ struct Config {
   llvm::SmallVector<llvm::StringRef, 0> auxiliaryList;
   llvm::SmallVector<llvm::StringRef, 0> filterList;
   llvm::SmallVector<llvm::StringRef, 0> passPlugins;
+  llvm::SmallVector<llvm::StringRef, 0> passPluginArgs;
   llvm::SmallVector<llvm::StringRef, 0> searchPaths;
   llvm::SmallVector<llvm::StringRef, 0> symbolOrderingFile;
   llvm::SmallVector<llvm::StringRef, 0> thinLTOModulesToCompile;
@@ -323,7 +323,7 @@ struct Config {
   llvm::SmallVector<uint8_t, 0> buildIdVector;
   llvm::SmallVector<llvm::StringRef, 0> mllvmOpts;
   llvm::cl::LibraryOptionsContext libraryOptions;
-  llvm::MapVector<std::pair<const InputSectionBase *, const InputSectionBase *>,
+  llvm::MapVector<std::pair<const InputSection *, const InputSection *>,
                   uint64_t>
       callGraphProfile;
   bool cmseImplib = false;
@@ -499,6 +499,8 @@ struct Config {
   StringRef cc65Launcher;
   SmallVector<uint8_t, 0> packageMetadata;
 
+  bool ltoPartitionsUseThinLTOCache;
+
   // The following config options do not directly correspond to any
   // particular command line options.
 
@@ -591,14 +593,14 @@ struct SymbolAux {
 struct DuplicateSymbol {
   const Symbol *sym;
   const InputFile *file;
-  InputSectionBase *section;
+  InputSection *section;
   uint64_t value;
 };
 
 struct UndefinedDiag {
   Undefined *sym;
   struct Loc {
-    InputSectionBase *sec;
+    InputSection *sec;
     uint64_t offset;
   };
   SmallVector<Loc, 0> locs;
@@ -736,7 +738,7 @@ struct Ctx : CommonLinkerContext {
   SmallVector<BitcodeFile *, 0> bitcodeFiles;
   SmallVector<BitcodeFile *, 0> lazyBitcodeFiles;
   XO65Enclave *xo65Enclave = nullptr;
-  SmallVector<InputSectionBase *, 0> inputSections;
+  SmallVector<InputSection *, 0> inputSections;
   SmallVector<EhInputSection *, 0> ehInputSections;
   SmallVector<DebugFrameInputSection *, 0> debugFrameInputSections;
 
@@ -767,6 +769,8 @@ struct Ctx : CommonLinkerContext {
   InputFile *internalFile = nullptr;
   // Dummy Undefined for relocations without a symbol.
   Undefined *dummySym = nullptr;
+  // Placeholder in ObjFile::getSections() for discarded sections.
+  InputSection *discardedSec;
   // True if symbols can be exported (isExported) or preemptible.
   bool hasDynsym = false;
   // True if there are TLS IE relocations. Set DF_STATIC_TLS if -shared.

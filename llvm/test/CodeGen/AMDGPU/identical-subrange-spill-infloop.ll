@@ -26,32 +26,26 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:    v_writelane_b32 v6, s70, 14
 ; CHECK-NEXT:    v_writelane_b32 v6, s71, 15
 ; CHECK-NEXT:    s_getpc_b64 s[4:5]
-; CHECK-NEXT:    s_mov_b64 s[26:27], 0
+; CHECK-NEXT:    s_mov_b64 s[8:9], 0
 ; CHECK-NEXT:    s_mov_b32 s24, 0
 ; CHECK-NEXT:    s_mov_b32 s25, s4
-; CHECK-NEXT:    s_load_dwordx4 s[4:7], s[26:27], 0x0
-; CHECK-NEXT:    s_load_dwordx8 s[8:15], s[24:25], 0x30
+; CHECK-NEXT:    s_load_dwordx4 s[4:7], s[8:9], 0x0
+; CHECK-NEXT:    s_load_dwordx8 s[12:19], s[24:25], 0x30
 ; CHECK-NEXT:    ; implicit-def: $vgpr7 : SGPR spill to VGPR lane
+; CHECK-NEXT:    s_load_dwordx16 s[36:51], s[24:25], 0xf0
+; CHECK-NEXT:    ; kill: killed $sgpr8_sgpr9
 ; CHECK-NEXT:    v_mov_b32_e32 v2, 0
 ; CHECK-NEXT:    s_load_dwordx16 s[56:71], s[24:25], 0x2f0
-; CHECK-NEXT:    v_mov_b32_e32 v3, v2
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    v_mov_b32_e32 v1, s4
-; CHECK-NEXT:    v_writelane_b32 v7, s8, 0
-; CHECK-NEXT:    v_writelane_b32 v7, s9, 1
-; CHECK-NEXT:    v_writelane_b32 v7, s10, 2
-; CHECK-NEXT:    v_writelane_b32 v7, s11, 3
-; CHECK-NEXT:    v_writelane_b32 v7, s12, 4
-; CHECK-NEXT:    v_writelane_b32 v7, s13, 5
-; CHECK-NEXT:    v_writelane_b32 v7, s14, 6
-; CHECK-NEXT:    v_writelane_b32 v7, s15, 7
-; CHECK-NEXT:    s_load_dwordx16 s[8:23], s[24:25], 0xf0
-; CHECK-NEXT:    ; kill: killed $sgpr26_sgpr27
-; CHECK-NEXT:    s_load_dwordx16 s[36:51], s[24:25], 0x130
-; CHECK-NEXT:    s_mov_b32 s26, s24
-; CHECK-NEXT:    s_mov_b32 s27, s24
-; CHECK-NEXT:    v_and_b32_e32 v5, 1, v0
-; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
+; CHECK-NEXT:    v_writelane_b32 v7, s12, 0
+; CHECK-NEXT:    v_writelane_b32 v7, s13, 1
+; CHECK-NEXT:    v_writelane_b32 v7, s14, 2
+; CHECK-NEXT:    v_writelane_b32 v7, s15, 3
+; CHECK-NEXT:    v_writelane_b32 v7, s16, 4
+; CHECK-NEXT:    v_writelane_b32 v7, s17, 5
+; CHECK-NEXT:    v_writelane_b32 v7, s18, 6
+; CHECK-NEXT:    v_writelane_b32 v7, s19, 7
 ; CHECK-NEXT:    v_writelane_b32 v7, s36, 8
 ; CHECK-NEXT:    v_writelane_b32 v7, s37, 9
 ; CHECK-NEXT:    v_writelane_b32 v7, s38, 10
@@ -64,10 +58,12 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:    v_writelane_b32 v7, s45, 17
 ; CHECK-NEXT:    v_writelane_b32 v7, s46, 18
 ; CHECK-NEXT:    v_writelane_b32 v7, s47, 19
+; CHECK-NEXT:    s_load_dwordx16 s[8:23], s[24:25], 0x130
 ; CHECK-NEXT:    v_writelane_b32 v7, s48, 20
 ; CHECK-NEXT:    v_writelane_b32 v7, s49, 21
 ; CHECK-NEXT:    v_writelane_b32 v7, s50, 22
 ; CHECK-NEXT:    v_writelane_b32 v7, s51, 23
+; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    v_writelane_b32 v7, s8, 24
 ; CHECK-NEXT:    v_writelane_b32 v7, s9, 25
 ; CHECK-NEXT:    v_writelane_b32 v7, s10, 26
@@ -83,11 +79,12 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:    v_writelane_b32 v7, s20, 36
 ; CHECK-NEXT:    v_writelane_b32 v7, s21, 37
 ; CHECK-NEXT:    v_writelane_b32 v7, s22, 38
+; CHECK-NEXT:    v_writelane_b32 v7, s23, 39
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 8
 ; CHECK-NEXT:    s_load_dwordx16 s[36:51], s[24:25], 0x1f0
 ; CHECK-NEXT:    s_mov_b32 s25, s24
-; CHECK-NEXT:    v_writelane_b32 v7, s23, 39
-; CHECK-NEXT:    image_sample_lz v1, v[1:2], s[16:23], s[24:27] dmask:0x1
-; CHECK-NEXT:    v_readlane_b32 s4, v7, 8
+; CHECK-NEXT:    s_mov_b32 s26, s24
+; CHECK-NEXT:    s_mov_b32 s27, s24
 ; CHECK-NEXT:    v_readlane_b32 s5, v7, 9
 ; CHECK-NEXT:    v_readlane_b32 s6, v7, 10
 ; CHECK-NEXT:    v_readlane_b32 s7, v7, 11
@@ -100,51 +97,71 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:    v_readlane_b32 s14, v7, 18
 ; CHECK-NEXT:    v_readlane_b32 s15, v7, 19
 ; CHECK-NEXT:    v_readlane_b32 s16, v7, 20
-; CHECK-NEXT:    image_sample_lz v4, v[2:3], s[4:11], s[24:27] dmask:0x1
-; CHECK-NEXT:    v_cmp_ne_u32_e64 s[4:5], 1, v5
 ; CHECK-NEXT:    v_readlane_b32 s17, v7, 21
 ; CHECK-NEXT:    v_readlane_b32 s18, v7, 22
 ; CHECK-NEXT:    v_readlane_b32 s19, v7, 23
+; CHECK-NEXT:    v_mov_b32_e32 v3, v2
+; CHECK-NEXT:    v_and_b32_e32 v5, 1, v0
+; CHECK-NEXT:    v_cmp_ne_u32_e64 s[20:21], 1, v5
+; CHECK-NEXT:    s_nop 1
+; CHECK-NEXT:    image_sample_lz v1, v[1:2], s[12:19], s[24:27] dmask:0x1
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 24
+; CHECK-NEXT:    v_readlane_b32 s5, v7, 25
+; CHECK-NEXT:    v_readlane_b32 s6, v7, 26
+; CHECK-NEXT:    v_readlane_b32 s7, v7, 27
+; CHECK-NEXT:    v_readlane_b32 s8, v7, 28
+; CHECK-NEXT:    v_readlane_b32 s9, v7, 29
+; CHECK-NEXT:    v_readlane_b32 s10, v7, 30
+; CHECK-NEXT:    v_readlane_b32 s11, v7, 31
+; CHECK-NEXT:    v_readlane_b32 s12, v7, 32
+; CHECK-NEXT:    v_readlane_b32 s13, v7, 33
+; CHECK-NEXT:    v_readlane_b32 s14, v7, 34
+; CHECK-NEXT:    v_readlane_b32 s15, v7, 35
+; CHECK-NEXT:    v_readlane_b32 s16, v7, 36
+; CHECK-NEXT:    image_sample_lz v4, v[2:3], s[4:11], s[24:27] dmask:0x1
+; CHECK-NEXT:    v_readlane_b32 s17, v7, 37
+; CHECK-NEXT:    v_readlane_b32 s18, v7, 38
+; CHECK-NEXT:    v_readlane_b32 s19, v7, 39
 ; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    v_mul_f32_e32 v0, v4, v1
-; CHECK-NEXT:    s_and_saveexec_b64 s[6:7], s[4:5]
-; CHECK-NEXT:    s_xor_b64 s[6:7], exec, s[6:7]
+; CHECK-NEXT:    s_and_saveexec_b64 s[6:7], s[20:21]
+; CHECK-NEXT:    s_xor_b64 s[22:23], exec, s[6:7]
 ; CHECK-NEXT:    s_cbranch_execz .LBB0_3
 ; CHECK-NEXT:  ; %bb.1: ; %bb48
-; CHECK-NEXT:    v_readlane_b32 s8, v7, 24
-; CHECK-NEXT:    v_readlane_b32 s16, v7, 32
-; CHECK-NEXT:    v_readlane_b32 s17, v7, 33
-; CHECK-NEXT:    v_readlane_b32 s18, v7, 34
-; CHECK-NEXT:    v_readlane_b32 s19, v7, 35
-; CHECK-NEXT:    v_readlane_b32 s20, v7, 36
-; CHECK-NEXT:    v_readlane_b32 s21, v7, 37
-; CHECK-NEXT:    v_readlane_b32 s22, v7, 38
-; CHECK-NEXT:    v_readlane_b32 s23, v7, 39
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 8
+; CHECK-NEXT:    v_readlane_b32 s12, v7, 16
+; CHECK-NEXT:    v_readlane_b32 s13, v7, 17
+; CHECK-NEXT:    v_readlane_b32 s14, v7, 18
+; CHECK-NEXT:    v_readlane_b32 s15, v7, 19
+; CHECK-NEXT:    v_readlane_b32 s16, v7, 20
+; CHECK-NEXT:    v_readlane_b32 s17, v7, 21
+; CHECK-NEXT:    v_readlane_b32 s18, v7, 22
+; CHECK-NEXT:    v_readlane_b32 s19, v7, 23
 ; CHECK-NEXT:    v_mov_b32_e32 v1, v2
-; CHECK-NEXT:    s_and_b64 vcc, exec, -1
-; CHECK-NEXT:    v_readlane_b32 s9, v7, 25
-; CHECK-NEXT:    v_readlane_b32 s10, v7, 26
-; CHECK-NEXT:    v_readlane_b32 s11, v7, 27
-; CHECK-NEXT:    image_sample_lz v3, v[2:3], s[16:23], s[24:27] dmask:0x1
-; CHECK-NEXT:    v_readlane_b32 s12, v7, 28
-; CHECK-NEXT:    v_readlane_b32 s13, v7, 29
-; CHECK-NEXT:    v_readlane_b32 s14, v7, 30
-; CHECK-NEXT:    v_readlane_b32 s15, v7, 31
+; CHECK-NEXT:    s_mov_b64 vcc, exec
+; CHECK-NEXT:    v_readlane_b32 s5, v7, 9
+; CHECK-NEXT:    v_readlane_b32 s6, v7, 10
+; CHECK-NEXT:    v_readlane_b32 s7, v7, 11
+; CHECK-NEXT:    image_sample_lz v3, v[2:3], s[12:19], s[24:27] dmask:0x1
+; CHECK-NEXT:    v_readlane_b32 s8, v7, 12
+; CHECK-NEXT:    v_readlane_b32 s9, v7, 13
+; CHECK-NEXT:    v_readlane_b32 s10, v7, 14
+; CHECK-NEXT:    v_readlane_b32 s11, v7, 15
 ; CHECK-NEXT:  .LBB0_2: ; %bb50
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    v_readlane_b32 s8, v7, 0
-; CHECK-NEXT:    v_readlane_b32 s12, v7, 4
-; CHECK-NEXT:    v_readlane_b32 s13, v7, 5
-; CHECK-NEXT:    v_readlane_b32 s14, v7, 6
-; CHECK-NEXT:    v_readlane_b32 s15, v7, 7
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 0
+; CHECK-NEXT:    v_readlane_b32 s8, v7, 4
+; CHECK-NEXT:    v_readlane_b32 s9, v7, 5
+; CHECK-NEXT:    v_readlane_b32 s10, v7, 6
+; CHECK-NEXT:    v_readlane_b32 s11, v7, 7
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
 ; CHECK-NEXT:    s_nop 3
-; CHECK-NEXT:    image_sample_lz v4, v[1:2], s[44:51], s[12:15] dmask:0x1
+; CHECK-NEXT:    image_sample_lz v4, v[1:2], s[44:51], s[8:11] dmask:0x1
 ; CHECK-NEXT:    s_nop 0
 ; CHECK-NEXT:    image_sample_lz v1, v[1:2], s[64:71], s[24:27] dmask:0x1
-; CHECK-NEXT:    v_readlane_b32 s9, v7, 1
-; CHECK-NEXT:    v_readlane_b32 s10, v7, 2
-; CHECK-NEXT:    v_readlane_b32 s11, v7, 3
+; CHECK-NEXT:    v_readlane_b32 s5, v7, 1
+; CHECK-NEXT:    v_readlane_b32 s6, v7, 2
+; CHECK-NEXT:    v_readlane_b32 s7, v7, 3
 ; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    v_sub_f32_e32 v1, v1, v4
 ; CHECK-NEXT:    v_mul_f32_e32 v1, v1, v0
@@ -160,76 +177,76 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:    v_readlane_b32 s69, v7, 5
 ; CHECK-NEXT:    v_readlane_b32 s70, v7, 6
 ; CHECK-NEXT:    v_readlane_b32 s71, v7, 7
-; CHECK-NEXT:    s_andn2_saveexec_b64 s[24:25], s[6:7]
+; CHECK-NEXT:    s_andn2_saveexec_b64 s[22:23], s[22:23]
 ; CHECK-NEXT:    s_cbranch_execz .LBB0_10
 ; CHECK-NEXT:  ; %bb.4: ; %bb32
-; CHECK-NEXT:    s_and_saveexec_b64 s[6:7], s[4:5]
-; CHECK-NEXT:    s_xor_b64 s[26:27], exec, s[6:7]
+; CHECK-NEXT:    s_and_saveexec_b64 s[16:17], s[20:21]
+; CHECK-NEXT:    s_xor_b64 s[20:21], exec, s[16:17]
 ; CHECK-NEXT:    s_cbranch_execz .LBB0_6
 ; CHECK-NEXT:  ; %bb.5: ; %bb43
-; CHECK-NEXT:    s_mov_b32 s4, 0
-; CHECK-NEXT:    s_mov_b32 s5, s4
-; CHECK-NEXT:    v_readlane_b32 s8, v7, 24
-; CHECK-NEXT:    v_mov_b32_e32 v0, s4
-; CHECK-NEXT:    v_mov_b32_e32 v1, s5
-; CHECK-NEXT:    s_mov_b32 s6, s4
-; CHECK-NEXT:    s_mov_b32 s7, s4
-; CHECK-NEXT:    v_readlane_b32 s9, v7, 25
-; CHECK-NEXT:    v_readlane_b32 s10, v7, 26
-; CHECK-NEXT:    v_readlane_b32 s11, v7, 27
-; CHECK-NEXT:    v_readlane_b32 s12, v7, 28
-; CHECK-NEXT:    v_readlane_b32 s13, v7, 29
-; CHECK-NEXT:    v_readlane_b32 s14, v7, 30
-; CHECK-NEXT:    v_readlane_b32 s15, v7, 31
-; CHECK-NEXT:    v_readlane_b32 s16, v7, 32
-; CHECK-NEXT:    v_readlane_b32 s17, v7, 33
-; CHECK-NEXT:    v_readlane_b32 s18, v7, 34
-; CHECK-NEXT:    v_readlane_b32 s19, v7, 35
-; CHECK-NEXT:    v_readlane_b32 s20, v7, 36
-; CHECK-NEXT:    v_readlane_b32 s21, v7, 37
-; CHECK-NEXT:    v_readlane_b32 s22, v7, 38
-; CHECK-NEXT:    v_readlane_b32 s23, v7, 39
-; CHECK-NEXT:    image_sample_lz v2, v[0:1], s[8:15], s[4:7] dmask:0x1
-; CHECK-NEXT:    v_readlane_b32 s8, v7, 8
-; CHECK-NEXT:    v_readlane_b32 s16, v7, 16
-; CHECK-NEXT:    v_readlane_b32 s17, v7, 17
-; CHECK-NEXT:    v_readlane_b32 s18, v7, 18
-; CHECK-NEXT:    v_readlane_b32 s19, v7, 19
-; CHECK-NEXT:    v_readlane_b32 s20, v7, 20
-; CHECK-NEXT:    v_readlane_b32 s21, v7, 21
-; CHECK-NEXT:    v_readlane_b32 s22, v7, 22
-; CHECK-NEXT:    v_readlane_b32 s23, v7, 23
-; CHECK-NEXT:    v_mov_b32_e32 v3, 0
-; CHECK-NEXT:    v_mov_b32_e32 v4, v3
-; CHECK-NEXT:    v_readlane_b32 s9, v7, 9
-; CHECK-NEXT:    v_readlane_b32 s10, v7, 10
-; CHECK-NEXT:    v_readlane_b32 s11, v7, 11
-; CHECK-NEXT:    image_sample_lz v0, v[0:1], s[16:23], s[64:67] dmask:0x1
-; CHECK-NEXT:    v_readlane_b32 s12, v7, 12
-; CHECK-NEXT:    v_readlane_b32 s13, v7, 13
-; CHECK-NEXT:    v_readlane_b32 s14, v7, 14
-; CHECK-NEXT:    v_readlane_b32 s15, v7, 15
+; CHECK-NEXT:    s_mov_b32 s24, 0
+; CHECK-NEXT:    s_mov_b32 s25, s24
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 8
+; CHECK-NEXT:    v_mov_b32_e32 v2, s24
+; CHECK-NEXT:    v_mov_b32_e32 v3, s25
+; CHECK-NEXT:    s_mov_b32 s26, s24
+; CHECK-NEXT:    s_mov_b32 s27, s24
+; CHECK-NEXT:    v_readlane_b32 s5, v7, 9
+; CHECK-NEXT:    v_readlane_b32 s6, v7, 10
+; CHECK-NEXT:    v_readlane_b32 s7, v7, 11
+; CHECK-NEXT:    v_readlane_b32 s8, v7, 12
+; CHECK-NEXT:    v_readlane_b32 s9, v7, 13
+; CHECK-NEXT:    v_readlane_b32 s10, v7, 14
+; CHECK-NEXT:    v_readlane_b32 s11, v7, 15
+; CHECK-NEXT:    v_readlane_b32 s12, v7, 16
+; CHECK-NEXT:    v_readlane_b32 s13, v7, 17
+; CHECK-NEXT:    v_readlane_b32 s14, v7, 18
+; CHECK-NEXT:    v_readlane_b32 s15, v7, 19
+; CHECK-NEXT:    v_readlane_b32 s16, v7, 20
+; CHECK-NEXT:    v_readlane_b32 s17, v7, 21
+; CHECK-NEXT:    v_readlane_b32 s18, v7, 22
+; CHECK-NEXT:    v_readlane_b32 s19, v7, 23
+; CHECK-NEXT:    image_sample_lz v1, v[2:3], s[4:11], s[24:27] dmask:0x1
+; CHECK-NEXT:    v_readlane_b32 s4, v7, 24
+; CHECK-NEXT:    v_readlane_b32 s12, v7, 32
+; CHECK-NEXT:    v_readlane_b32 s13, v7, 33
+; CHECK-NEXT:    v_readlane_b32 s14, v7, 34
+; CHECK-NEXT:    v_readlane_b32 s15, v7, 35
+; CHECK-NEXT:    v_readlane_b32 s16, v7, 36
+; CHECK-NEXT:    v_readlane_b32 s17, v7, 37
+; CHECK-NEXT:    v_readlane_b32 s18, v7, 38
+; CHECK-NEXT:    v_readlane_b32 s19, v7, 39
+; CHECK-NEXT:    v_readlane_b32 s5, v7, 25
+; CHECK-NEXT:    v_readlane_b32 s6, v7, 26
+; CHECK-NEXT:    v_readlane_b32 s7, v7, 27
+; CHECK-NEXT:    v_readlane_b32 s8, v7, 28
+; CHECK-NEXT:    v_readlane_b32 s9, v7, 29
+; CHECK-NEXT:    image_sample_lz v0, v[2:3], s[12:19], s[64:67] dmask:0x1
+; CHECK-NEXT:    v_mov_b32_e32 v2, 0
+; CHECK-NEXT:    v_mov_b32_e32 v3, v2
+; CHECK-NEXT:    v_readlane_b32 s10, v7, 30
+; CHECK-NEXT:    v_readlane_b32 s11, v7, 31
 ; CHECK-NEXT:    s_waitcnt vmcnt(1)
-; CHECK-NEXT:    buffer_store_dwordx3 v[2:4], off, s[4:7], 0
+; CHECK-NEXT:    buffer_store_dwordx3 v[1:3], off, s[24:27], 0
 ; CHECK-NEXT:    s_waitcnt vmcnt(1)
-; CHECK-NEXT:    buffer_store_dwordx4 v[0:3], off, s[4:7], 0
+; CHECK-NEXT:    buffer_store_dwordx4 v[0:3], off, s[24:27], 0
 ; CHECK-NEXT:    ; implicit-def: $vgpr0
 ; CHECK-NEXT:  .LBB0_6: ; %Flow
-; CHECK-NEXT:    s_andn2_saveexec_b64 s[4:5], s[26:27]
+; CHECK-NEXT:    s_andn2_saveexec_b64 s[4:5], s[20:21]
 ; CHECK-NEXT:    s_cbranch_execz .LBB0_9
 ; CHECK-NEXT:  ; %bb.7: ; %bb33.preheader
-; CHECK-NEXT:    s_mov_b32 s20, 0
-; CHECK-NEXT:    s_mov_b32 s6, s20
-; CHECK-NEXT:    s_mov_b32 s7, s20
-; CHECK-NEXT:    s_mov_b32 s21, s20
-; CHECK-NEXT:    s_mov_b32 s22, s20
-; CHECK-NEXT:    s_mov_b32 s23, s20
-; CHECK-NEXT:    v_mov_b32_e32 v1, s6
-; CHECK-NEXT:    v_mov_b32_e32 v2, s7
+; CHECK-NEXT:    s_mov_b32 s16, 0
+; CHECK-NEXT:    s_mov_b32 s20, s16
+; CHECK-NEXT:    s_mov_b32 s21, s16
+; CHECK-NEXT:    s_mov_b32 s17, s16
+; CHECK-NEXT:    s_mov_b32 s18, s16
+; CHECK-NEXT:    s_mov_b32 s19, s16
+; CHECK-NEXT:    v_mov_b32_e32 v1, s20
+; CHECK-NEXT:    v_mov_b32_e32 v2, s21
 ; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
-; CHECK-NEXT:    image_sample_lz v3, v[1:2], s[36:43], s[20:23] dmask:0x1
-; CHECK-NEXT:    image_sample_lz v4, v[1:2], s[56:63], s[20:23] dmask:0x1
-; CHECK-NEXT:    s_and_b64 vcc, exec, -1
+; CHECK-NEXT:    image_sample_lz v3, v[1:2], s[36:43], s[16:19] dmask:0x1
+; CHECK-NEXT:    image_sample_lz v4, v[1:2], s[56:63], s[16:19] dmask:0x1
+; CHECK-NEXT:    s_mov_b64 vcc, exec
 ; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    v_sub_f32_e32 v1, v4, v3
 ; CHECK-NEXT:    v_mul_f32_e32 v0, v1, v0
@@ -243,7 +260,7 @@ define void @main(i1 %arg) #0 {
 ; CHECK-NEXT:  .LBB0_9: ; %Flow11
 ; CHECK-NEXT:    s_or_b64 exec, exec, s[4:5]
 ; CHECK-NEXT:  .LBB0_10: ; %UnifiedReturnBlock
-; CHECK-NEXT:    s_or_b64 exec, exec, s[24:25]
+; CHECK-NEXT:    s_or_b64 exec, exec, s[22:23]
 ; CHECK-NEXT:    v_readlane_b32 s71, v6, 15
 ; CHECK-NEXT:    v_readlane_b32 s70, v6, 14
 ; CHECK-NEXT:    v_readlane_b32 s69, v6, 13

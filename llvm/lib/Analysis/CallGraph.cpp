@@ -97,25 +97,23 @@ void CallGraph::populateCallGraphNode(CallGraphNode *Node) {
 
   // Look for calls by this function.
   for (BasicBlock &BB : *F)
-    for (Instruction &I : BB) {
-      if (auto *Call = dyn_cast<CallBase>(&I)) {
-        const Function *Callee = Call->getCalledFunction();
-        if (!Callee) {
-          if (!Call->hasFnAttr(Attribute::NoCallback))
-            Node->addCalledFunction(Call, CallsExternalNode.get());
-        } else {
-          Node->addCalledFunction(Call, getOrInsertFunction(Callee));
-        }
-
-        // Add reference to callback functions or the external node if the
-        // callback is indirect.
-        forEachCallbackCallSite(*Call, [=](AbstractCallSite &ACS) {
-          if (Function *Callback = ACS.getCalledFunction())
-            Node->addCalledFunction(nullptr, getOrInsertFunction(Callback));
-          else
-            Node->addCalledFunction(nullptr, CallsExternalNode.get());
-        });
+    for (auto &Call : make_isa_range<CallBase>(BB)) {
+      const Function *Callee = Call.getCalledFunction();
+      if (!Callee) {
+        if (!Call.hasFnAttr(Attribute::NoCallback))
+          Node->addCalledFunction(&Call, CallsExternalNode.get());
+      } else {
+        Node->addCalledFunction(&Call, getOrInsertFunction(Callee));
       }
+
+      // Add reference to callback functions or the external node if the
+      // callback is indirect.
+      forEachCallbackCallSite(Call, [=](AbstractCallSite &ACS) {
+        if (Function *Callback = ACS.getCalledFunction())
+          Node->addCalledFunction(nullptr, getOrInsertFunction(Callback));
+        else
+          Node->addCalledFunction(nullptr, CallsExternalNode.get());
+      });
     }
 }
 

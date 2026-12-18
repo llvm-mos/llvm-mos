@@ -548,6 +548,7 @@ public:
   LLVM_ABI LegalizeResult lowerFPTRUNC(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerFPOWI(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerFMODF(MachineInstr &MI);
+  LLVM_ABI LegalizeResult lowerFSINCOS(MachineInstr &MI);
 
   LLVM_ABI LegalizeResult lowerISFPCLASS(MachineInstr &MI);
 
@@ -582,6 +583,7 @@ public:
   LLVM_ABI LegalizeResult lowerBswap(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerBitreverse(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerReadWriteRegister(MachineInstr &MI);
+  LLVM_ABI LegalizeResult lowerSMULL_UMULL(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerSMULH_UMULH(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerSelect(MachineInstr &MI);
   LLVM_ABI LegalizeResult lowerDIVREM(MachineInstr &MI);

@@ -35,10 +35,10 @@ define void @ds_bpermute_b32_v_a__use_a(ptr addrspace(3) %lds) #0 {
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def v0
+; CHECK-NEXT:    ; def a0
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def a0
+; CHECK-NEXT:    ; def v0
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    v_accvgpr_read_b32 v1, a0
 ; CHECK-NEXT:    ds_bpermute_b32 v0, v0, v1
@@ -156,28 +156,31 @@ define i32 @ds_bpermute_b32_av_av_no_vgprs(ptr addrspace(3) %lds) #0 {
 ; CHECK-LABEL: ds_bpermute_b32_av_av_no_vgprs:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)
-; CHECK-NEXT:    v_accvgpr_write_b32 a2, v40 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a3, v41 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a4, v42 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a5, v43 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a6, v44 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a7, v45 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a8, v46 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a9, v47 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a10, v56 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a11, v57 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a12, v58 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a13, v59 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a14, v60 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a15, v61 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a16, v62 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a17, v63 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a1, v40 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a2, v41 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a3, v42 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a4, v43 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a5, v44 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a6, v45 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a7, v46 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a8, v47 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a9, v56 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a10, v57 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a11, v58 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a12, v59 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a13, v60 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a14, v61 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a15, v62 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a16, v63 ; Reload Reuse
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def a0
+; CHECK-NEXT:    ; def v0
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def a1
+; CHECK-NEXT:    ; def v1
 ; CHECK-NEXT:    ;;#ASMEND
+; CHECK-NEXT:    ds_bpermute_b32 v0, v0, v1
+; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
+; CHECK-NEXT:    v_accvgpr_write_b32 a0, v0
 ; CHECK-NEXT:    ;;#ASMSTART
 ; CHECK-NEXT:    ; def v[0:31]
 ; CHECK-NEXT:    ;;#ASMEND
@@ -199,77 +202,42 @@ define i32 @ds_bpermute_b32_av_av_no_vgprs(ptr addrspace(3) %lds) #0 {
 ; CHECK-NEXT:    buffer_store_dword v46, off, s[0:3], s32 offset:56 ; 4-byte Folded Spill
 ; CHECK-NEXT:    buffer_store_dword v47, off, s[0:3], s32 offset:60 ; 4-byte Folded Spill
 ; CHECK-NEXT:    buffer_store_dword v48, off, s[0:3], s32 offset:64 ; 4-byte Folded Spill
-; CHECK-NEXT:    buffer_store_dword v49, off, s[0:3], s32 offset:68 ; 4-byte Folded Spill
-; CHECK-NEXT:    v_accvgpr_write_b32 a31, v50 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a30, v51 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a29, v52 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a28, v53 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a27, v54 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a26, v55 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a25, v56 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a24, v57 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a23, v58 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a22, v59 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a21, v60 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a20, v61 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a19, v62 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a18, v63 ; Reload Reuse
-; CHECK-NEXT:    buffer_load_dword v32, off, s[0:3], s32 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v33, off, s[0:3], s32 offset:4 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v34, off, s[0:3], s32 offset:8 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v35, off, s[0:3], s32 offset:12 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v36, off, s[0:3], s32 offset:16 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v37, off, s[0:3], s32 offset:20 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v38, off, s[0:3], s32 offset:24 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v39, off, s[0:3], s32 offset:28 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v40, off, s[0:3], s32 offset:32 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v41, off, s[0:3], s32 offset:36 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v42, off, s[0:3], s32 offset:40 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v43, off, s[0:3], s32 offset:44 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v44, off, s[0:3], s32 offset:48 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v45, off, s[0:3], s32 offset:52 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v46, off, s[0:3], s32 offset:56 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v47, off, s[0:3], s32 offset:60 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v48, off, s[0:3], s32 offset:64 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v49, off, s[0:3], s32 offset:68 ; 4-byte Folded Reload
-; CHECK-NEXT:    v_accvgpr_read_b32 v50, a31 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v51, a30 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v52, a29 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v53, a28 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v54, a27 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v55, a26 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v56, a25 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v57, a24 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v58, a23 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v59, a22 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v60, a21 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v61, a20 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v62, a19 ; Reload Reuse
-; CHECK-NEXT:    s_waitcnt vmcnt(0)
-; CHECK-NEXT:    v_accvgpr_read_b32 v63, a18 ; Reload Reuse
 ; CHECK-NEXT:    ;;#ASMSTART
 ; CHECK-NEXT:    ; use v[0:31]
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    v_accvgpr_read_b32 v0, a0
-; CHECK-NEXT:    v_accvgpr_read_b32 v1, a1
-; CHECK-NEXT:    ds_bpermute_b32 v0, v0, v1
-; CHECK-NEXT:    v_accvgpr_read_b32 v63, a17 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v62, a16 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v61, a15 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v60, a14 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v59, a13 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v58, a12 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v57, a11 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v56, a10 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v47, a9 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v46, a8 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v45, a7 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v44, a6 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v43, a5 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v42, a4 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v41, a3 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v40, a2 ; Reload Reuse
-; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
+; CHECK-NEXT:    v_accvgpr_write_b32 a31, v49 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a30, v50 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a29, v51 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a28, v52 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a27, v53 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a26, v54 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a25, v55 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a24, v56 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a23, v57 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a22, v58 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a21, v59 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a20, v60 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a19, v61 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a18, v62 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a17, v63 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v63, a16 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v62, a15 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v61, a14 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v60, a13 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v59, a12 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v58, a11 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v57, a10 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v56, a9 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v47, a8 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v46, a7 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v45, a6 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v44, a5 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v43, a4 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v42, a3 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v41, a2 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v40, a1 ; Reload Reuse
+; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    s_setpc_b64 s[30:31]
   %gep.0 = getelementptr inbounds [512 x i32], ptr addrspace(3) %lds, i32 0, i32 10
   %gep.1 = getelementptr inbounds [512 x i32], ptr addrspace(3) %lds, i32 0, i32 24
@@ -336,28 +304,31 @@ define i32 @ds_permute_b32_av_av_no_vgprs(ptr addrspace(3) %lds) #0 {
 ; CHECK-LABEL: ds_permute_b32_av_av_no_vgprs:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)
-; CHECK-NEXT:    v_accvgpr_write_b32 a2, v40 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a3, v41 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a4, v42 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a5, v43 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a6, v44 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a7, v45 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a8, v46 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a9, v47 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a10, v56 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a11, v57 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a12, v58 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a13, v59 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a14, v60 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a15, v61 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a16, v62 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a17, v63 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a1, v40 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a2, v41 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a3, v42 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a4, v43 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a5, v44 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a6, v45 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a7, v46 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a8, v47 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a9, v56 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a10, v57 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a11, v58 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a12, v59 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a13, v60 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a14, v61 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a15, v62 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a16, v63 ; Reload Reuse
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def a0
+; CHECK-NEXT:    ; def v0
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    ;;#ASMSTART
-; CHECK-NEXT:    ; def a1
+; CHECK-NEXT:    ; def v1
 ; CHECK-NEXT:    ;;#ASMEND
+; CHECK-NEXT:    ds_permute_b32 v0, v0, v1
+; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
+; CHECK-NEXT:    v_accvgpr_write_b32 a0, v0
 ; CHECK-NEXT:    ;;#ASMSTART
 ; CHECK-NEXT:    ; def v[0:31]
 ; CHECK-NEXT:    ;;#ASMEND
@@ -379,77 +350,42 @@ define i32 @ds_permute_b32_av_av_no_vgprs(ptr addrspace(3) %lds) #0 {
 ; CHECK-NEXT:    buffer_store_dword v46, off, s[0:3], s32 offset:56 ; 4-byte Folded Spill
 ; CHECK-NEXT:    buffer_store_dword v47, off, s[0:3], s32 offset:60 ; 4-byte Folded Spill
 ; CHECK-NEXT:    buffer_store_dword v48, off, s[0:3], s32 offset:64 ; 4-byte Folded Spill
-; CHECK-NEXT:    buffer_store_dword v49, off, s[0:3], s32 offset:68 ; 4-byte Folded Spill
-; CHECK-NEXT:    v_accvgpr_write_b32 a31, v50 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a30, v51 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a29, v52 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a28, v53 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a27, v54 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a26, v55 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a25, v56 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a24, v57 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a23, v58 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a22, v59 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a21, v60 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a20, v61 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a19, v62 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_write_b32 a18, v63 ; Reload Reuse
-; CHECK-NEXT:    buffer_load_dword v32, off, s[0:3], s32 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v33, off, s[0:3], s32 offset:4 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v34, off, s[0:3], s32 offset:8 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v35, off, s[0:3], s32 offset:12 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v36, off, s[0:3], s32 offset:16 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v37, off, s[0:3], s32 offset:20 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v38, off, s[0:3], s32 offset:24 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v39, off, s[0:3], s32 offset:28 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v40, off, s[0:3], s32 offset:32 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v41, off, s[0:3], s32 offset:36 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v42, off, s[0:3], s32 offset:40 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v43, off, s[0:3], s32 offset:44 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v44, off, s[0:3], s32 offset:48 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v45, off, s[0:3], s32 offset:52 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v46, off, s[0:3], s32 offset:56 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v47, off, s[0:3], s32 offset:60 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v48, off, s[0:3], s32 offset:64 ; 4-byte Folded Reload
-; CHECK-NEXT:    buffer_load_dword v49, off, s[0:3], s32 offset:68 ; 4-byte Folded Reload
-; CHECK-NEXT:    v_accvgpr_read_b32 v50, a31 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v51, a30 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v52, a29 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v53, a28 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v54, a27 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v55, a26 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v56, a25 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v57, a24 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v58, a23 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v59, a22 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v60, a21 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v61, a20 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v62, a19 ; Reload Reuse
-; CHECK-NEXT:    s_waitcnt vmcnt(0)
-; CHECK-NEXT:    v_accvgpr_read_b32 v63, a18 ; Reload Reuse
 ; CHECK-NEXT:    ;;#ASMSTART
 ; CHECK-NEXT:    ; use v[0:31]
 ; CHECK-NEXT:    ;;#ASMEND
 ; CHECK-NEXT:    v_accvgpr_read_b32 v0, a0
-; CHECK-NEXT:    v_accvgpr_read_b32 v1, a1
-; CHECK-NEXT:    ds_permute_b32 v0, v0, v1
-; CHECK-NEXT:    v_accvgpr_read_b32 v63, a17 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v62, a16 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v61, a15 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v60, a14 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v59, a13 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v58, a12 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v57, a11 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v56, a10 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v47, a9 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v46, a8 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v45, a7 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v44, a6 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v43, a5 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v42, a4 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v41, a3 ; Reload Reuse
-; CHECK-NEXT:    v_accvgpr_read_b32 v40, a2 ; Reload Reuse
-; CHECK-NEXT:    s_waitcnt lgkmcnt(0)
+; CHECK-NEXT:    v_accvgpr_write_b32 a31, v49 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a30, v50 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a29, v51 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a28, v52 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a27, v53 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a26, v54 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a25, v55 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a24, v56 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a23, v57 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a22, v58 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a21, v59 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a20, v60 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a19, v61 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a18, v62 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_write_b32 a17, v63 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v63, a16 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v62, a15 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v61, a14 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v60, a13 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v59, a12 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v58, a11 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v57, a10 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v56, a9 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v47, a8 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v46, a7 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v45, a6 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v44, a5 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v43, a4 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v42, a3 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v41, a2 ; Reload Reuse
+; CHECK-NEXT:    v_accvgpr_read_b32 v40, a1 ; Reload Reuse
+; CHECK-NEXT:    s_waitcnt vmcnt(0)
 ; CHECK-NEXT:    s_setpc_b64 s[30:31]
   %gep.0 = getelementptr inbounds [512 x i32], ptr addrspace(3) %lds, i32 0, i32 10
   %gep.1 = getelementptr inbounds [512 x i32], ptr addrspace(3) %lds, i32 0, i32 24

@@ -2542,50 +2542,40 @@ define amdgpu_gfx <72 x i32> @return_72xi32(<72 x i32> %val) #1 {
 ; GFX11-LABEL: return_72xi32:
 ; GFX11:       ; %bb.0:
 ; GFX11-NEXT:    s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)
-; GFX11-NEXT:    s_clause 0xa
+; GFX11-NEXT:    scratch_store_b32 off, v40, s32 offset:164 ; 4-byte Folded Spill
+; GFX11-NEXT:    s_clause 0xb
 ; GFX11-NEXT:    scratch_load_b32 v34, off, s32 offset:16
 ; GFX11-NEXT:    scratch_load_b32 v33, off, s32 offset:12
 ; GFX11-NEXT:    scratch_load_b32 v32, off, s32 offset:8
-; GFX11-NEXT:    scratch_load_b32 v55, off, s32 offset:80
-; GFX11-NEXT:    scratch_load_b32 v54, off, s32 offset:76
-; GFX11-NEXT:    scratch_load_b32 v53, off, s32 offset:72
-; GFX11-NEXT:    scratch_load_b32 v51, off, s32 offset:96
-; GFX11-NEXT:    scratch_load_b32 v50, off, s32 offset:92
-; GFX11-NEXT:    scratch_load_b32 v49, off, s32 offset:88
-; GFX11-NEXT:    scratch_load_b32 v48, off, s32 offset:84
-; GFX11-NEXT:    scratch_load_b32 v52, off, s32 offset:68
-; GFX11-NEXT:    s_waitcnt vmcnt(8)
-; GFX11-NEXT:    v_dual_mov_b32 v39, v34 :: v_dual_mov_b32 v38, v33
-; GFX11-NEXT:    v_mov_b32_e32 v37, v32
+; GFX11-NEXT:    scratch_load_b32 v40, off, s32 offset:64
+; GFX11-NEXT:    scratch_load_b32 v39, off, s32 offset:60
+; GFX11-NEXT:    scratch_load_b32 v38, off, s32 offset:56
+; GFX11-NEXT:    scratch_load_b32 v51, off, s32 offset:80
+; GFX11-NEXT:    scratch_load_b32 v50, off, s32 offset:76
+; GFX11-NEXT:    scratch_load_b32 v49, off, s32 offset:72
+; GFX11-NEXT:    scratch_load_b32 v55, off, s32 offset:96
+; GFX11-NEXT:    scratch_load_b32 v54, off, s32 offset:92
+; GFX11-NEXT:    scratch_load_b32 v53, off, s32 offset:88
+; GFX11-NEXT:    s_waitcnt vmcnt(9)
+; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:200 ; 16-byte Folded Spill
 ; GFX11-NEXT:    s_clause 0x2
 ; GFX11-NEXT:    scratch_load_b32 v34, off, s32 offset:32
 ; GFX11-NEXT:    scratch_load_b32 v33, off, s32 offset:28
 ; GFX11-NEXT:    scratch_load_b32 v32, off, s32 offset:24
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:180 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:168 ; 16-byte Folded Spill
 ; GFX11-NEXT:    s_clause 0x2
 ; GFX11-NEXT:    scratch_load_b32 v34, off, s32 offset:48
 ; GFX11-NEXT:    scratch_load_b32 v33, off, s32 offset:44
 ; GFX11-NEXT:    scratch_load_b32 v32, off, s32 offset:40
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:212 ; 16-byte Folded Spill
-; GFX11-NEXT:    s_clause 0x2
-; GFX11-NEXT:    scratch_load_b32 v34, off, s32 offset:64
-; GFX11-NEXT:    scratch_load_b32 v33, off, s32 offset:60
-; GFX11-NEXT:    scratch_load_b32 v32, off, s32 offset:56
-; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:164 ; 16-byte Folded Spill
-; GFX11-NEXT:    s_clause 0x1
+; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s32 offset:184 ; 16-byte Folded Spill
+; GFX11-NEXT:    s_clause 0x3
 ; GFX11-NEXT:    scratch_store_b128 v0, v[21:24], off offset:80
 ; GFX11-NEXT:    scratch_store_b128 v0, v[17:20], off offset:64
-; GFX11-NEXT:    s_clause 0x2
-; GFX11-NEXT:    scratch_load_b32 v23, off, s32 offset:112
-; GFX11-NEXT:    scratch_load_b32 v22, off, s32 offset:108
-; GFX11-NEXT:    scratch_load_b32 v21, off, s32 offset:104
-; GFX11-NEXT:    s_clause 0x1
 ; GFX11-NEXT:    scratch_store_b128 v0, v[13:16], off offset:48
 ; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:32
-; GFX11-NEXT:    s_clause 0xc
+; GFX11-NEXT:    s_clause 0x12
 ; GFX11-NEXT:    scratch_load_b32 v36, off, s32 offset:160
 ; GFX11-NEXT:    scratch_load_b32 v35, off, s32 offset:156
 ; GFX11-NEXT:    scratch_load_b32 v34, off, s32 offset:152
@@ -2593,55 +2583,58 @@ define amdgpu_gfx <72 x i32> @return_72xi32(<72 x i32> %val) #1 {
 ; GFX11-NEXT:    scratch_load_b32 v12, off, s32 offset:132
 ; GFX11-NEXT:    scratch_load_b32 v16, off, s32 offset:116
 ; GFX11-NEXT:    scratch_load_b32 v20, off, s32 offset:100
+; GFX11-NEXT:    scratch_load_b32 v52, off, s32 offset:84
+; GFX11-NEXT:    scratch_load_b32 v48, off, s32 offset:68
+; GFX11-NEXT:    scratch_load_b32 v37, off, s32 offset:52
+; GFX11-NEXT:    scratch_load_b32 v23, off, s32 offset:112
+; GFX11-NEXT:    scratch_load_b32 v22, off, s32 offset:108
+; GFX11-NEXT:    scratch_load_b32 v21, off, s32 offset:104
 ; GFX11-NEXT:    scratch_load_b32 v19, off, s32 offset:128
 ; GFX11-NEXT:    scratch_load_b32 v18, off, s32 offset:124
 ; GFX11-NEXT:    scratch_load_b32 v17, off, s32 offset:120
 ; GFX11-NEXT:    scratch_load_b32 v15, off, s32 offset:144
 ; GFX11-NEXT:    scratch_load_b32 v14, off, s32 offset:140
 ; GFX11-NEXT:    scratch_load_b32 v13, off, s32 offset:136
-; GFX11-NEXT:    scratch_store_b128 off, v[48:51], s32 offset:228 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_load_b128 v[48:51], off, s32 offset:164 ; 16-byte Folded Reload
-; GFX11-NEXT:    s_waitcnt vmcnt(7)
-; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s32 offset:244 ; 16-byte Folded Spill
+; GFX11-NEXT:    s_waitcnt vmcnt(9)
+; GFX11-NEXT:    scratch_store_b128 off, v[37:40], s32 offset:216 ; 16-byte Folded Spill
 ; GFX11-NEXT:    s_clause 0x1 ; 16-byte Folded Reload
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s32 offset:212
-; GFX11-NEXT:    scratch_load_b32 v48, off, s32 offset:52
-; GFX11-NEXT:    scratch_store_b128 off, v[52:55], s32 offset:196 ; 16-byte Folded Spill
-; GFX11-NEXT:    s_clause 0x2 ; 16-byte Folded Reload
-; GFX11-NEXT:    scratch_load_b32 v20, off, s32 offset:36
-; GFX11-NEXT:    scratch_load_b128 v[52:55], off, s32 offset:180
-; GFX11-NEXT:    scratch_load_b32 v52, off, s32 offset:20
-; GFX11-NEXT:    s_waitcnt vmcnt(3)
-; GFX11-NEXT:    scratch_store_b128 off, v[48:51], s32 offset:164 ; 16-byte Folded Spill
-; GFX11-NEXT:    s_clause 0x2
+; GFX11-NEXT:    scratch_load_b128 v[37:40], off, s32 offset:184
+; GFX11-NEXT:    scratch_load_b32 v37, off, s32 offset:36
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 off, v[37:40], s32 offset:184 ; 16-byte Folded Spill
+; GFX11-NEXT:    s_clause 0x1 ; 16-byte Folded Reload
+; GFX11-NEXT:    scratch_load_b128 v[37:40], off, s32 offset:168
+; GFX11-NEXT:    scratch_load_b32 v37, off, s32 offset:20
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 off, v[37:40], s32 offset:168 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[37:40], off, s32 offset:200 ; 16-byte Folded Reload
+; GFX11-NEXT:    s_clause 0x5
 ; GFX11-NEXT:    scratch_store_b128 v0, v[33:36], off offset:272
 ; GFX11-NEXT:    scratch_store_b128 v0, v[12:15], off offset:256
 ; GFX11-NEXT:    scratch_store_b128 v0, v[16:19], off offset:240
+; GFX11-NEXT:    scratch_store_b128 v0, v[20:23], off offset:224
+; GFX11-NEXT:    scratch_store_b128 v0, v[52:55], off offset:208
+; GFX11-NEXT:    scratch_store_b128 v0, v[48:51], off offset:192
 ; GFX11-NEXT:    s_clause 0x2 ; 16-byte Folded Reload
-; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:244
-; GFX11-NEXT:    scratch_load_b32 v48, off, s32 offset:4
+; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:216
+; GFX11-NEXT:    scratch_load_b32 v37, off, s32 offset:4
 ; GFX11-NEXT:    scratch_load_b32 v32, off, s32
-; GFX11-NEXT:    v_dual_mov_b32 v51, v39 :: v_dual_mov_b32 v50, v38
-; GFX11-NEXT:    v_mov_b32_e32 v49, v37
 ; GFX11-NEXT:    s_waitcnt vmcnt(2)
-; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:224
-; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:228 ; 16-byte Folded Reload
-; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:208
-; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:196 ; 16-byte Folded Reload
-; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:192
-; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:164 ; 16-byte Folded Reload
-; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    s_clause 0x7
 ; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:176
-; GFX11-NEXT:    scratch_store_b128 v0, v[20:23], off offset:160
-; GFX11-NEXT:    scratch_store_b128 v0, v[52:55], off offset:144
-; GFX11-NEXT:    scratch_store_b128 v0, v[48:51], off offset:128
+; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:184 ; 16-byte Folded Reload
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:160
+; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s32 offset:168 ; 16-byte Folded Reload
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    s_clause 0x5
+; GFX11-NEXT:    scratch_store_b128 v0, v[9:12], off offset:144
+; GFX11-NEXT:    scratch_store_b128 v0, v[37:40], off offset:128
 ; GFX11-NEXT:    scratch_store_b128 v0, v[29:32], off offset:112
 ; GFX11-NEXT:    scratch_store_b128 v0, v[25:28], off offset:96
 ; GFX11-NEXT:    scratch_store_b128 v0, v[5:8], off offset:16
 ; GFX11-NEXT:    scratch_store_b128 v0, v[1:4], off
+; GFX11-NEXT:    scratch_load_b32 v40, off, s32 offset:164 ; 4-byte Folded Reload
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
 ; GFX11-NEXT:    s_setpc_b64 s[30:31]
   ret <72 x i32> %val
 }
@@ -3276,7 +3269,7 @@ define amdgpu_gfx void @call_72xi32() #1 {
 ; GFX11-NEXT:    s_delay_alu instid0(SALU_CYCLE_1)
 ; GFX11-NEXT:    s_and_b32 s33, s33, 0xfffffe00
 ; GFX11-NEXT:    s_or_saveexec_b32 s0, -1
-; GFX11-NEXT:    scratch_store_b32 off, v56, s33 offset:1632 ; 4-byte Folded Spill
+; GFX11-NEXT:    scratch_store_b32 off, v56, s33 offset:1820 ; 4-byte Folded Spill
 ; GFX11-NEXT:    s_mov_b32 exec_lo, s0
 ; GFX11-NEXT:    s_mov_b32 s39, s34
 ; GFX11-NEXT:    s_mov_b32 s34, s32
@@ -3348,84 +3341,153 @@ define amdgpu_gfx void @call_72xi32() #1 {
 ; GFX11-NEXT:    s_mov_b32 s0, return_72xi32@abs32@lo
 ; GFX11-NEXT:    s_delay_alu instid0(SALU_CYCLE_1)
 ; GFX11-NEXT:    s_swappc_b64 s[30:31], s[0:1]
-; GFX11-NEXT:    s_clause 0xb
-; GFX11-NEXT:    scratch_load_b128 v[43:46], off, s33 offset:624
-; GFX11-NEXT:    scratch_load_b128 v[47:50], off, s33 offset:640
-; GFX11-NEXT:    scratch_load_b128 v[16:19], off, s33 offset:784
-; GFX11-NEXT:    scratch_load_b128 v[12:15], off, s33 offset:768
-; GFX11-NEXT:    scratch_load_b128 v[8:11], off, s33 offset:752
-; GFX11-NEXT:    scratch_load_b128 v[4:7], off, s33 offset:736
-; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:720
-; GFX11-NEXT:    scratch_load_b128 v[24:27], off, s33 offset:656
-; GFX11-NEXT:    scratch_load_b128 v[36:39], off, s33 offset:704
-; GFX11-NEXT:    scratch_load_b128 v[32:35], off, s33 offset:688
-; GFX11-NEXT:    scratch_load_b128 v[28:31], off, s33 offset:672
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s33 offset:512
-; GFX11-NEXT:    s_waitcnt vmcnt(6)
-; GFX11-NEXT:    v_mov_b32_e32 v6, 24
+; GFX11-NEXT:    s_clause 0x1
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:624
+; GFX11-NEXT:    scratch_load_b128 v[4:7], off, s33 offset:640
 ; GFX11-NEXT:    s_add_i32 s2, s32, 0xa0
 ; GFX11-NEXT:    s_add_i32 s3, s32, 0x90
+; GFX11-NEXT:    s_add_i32 s37, s32, 0x6c
 ; GFX11-NEXT:    s_add_i32 s35, s32, 0x80
 ; GFX11-NEXT:    s_add_i32 s36, s32, 0x70
-; GFX11-NEXT:    s_add_i32 s37, s32, 0x6c
-; GFX11-NEXT:    s_waitcnt vmcnt(5)
-; GFX11-NEXT:    v_dual_mov_b32 v40, v0 :: v_dual_mov_b32 v41, v1
-; GFX11-NEXT:    v_mov_b32_e32 v42, v2
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s33 offset:1568 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s33 offset:528
+; GFX11-NEXT:    v_dual_mov_b32 v48, v7 :: v_dual_mov_b32 v47, v6
+; GFX11-NEXT:    v_dual_mov_b32 v46, v5 :: v_dual_mov_b32 v45, v4
+; GFX11-NEXT:    v_dual_mov_b32 v44, v3 :: v_dual_mov_b32 v43, v2
+; GFX11-NEXT:    v_dual_mov_b32 v42, v1 :: v_dual_mov_b32 v41, v0
+; GFX11-NEXT:    s_clause 0x8
+; GFX11-NEXT:    scratch_load_b128 v[37:40], off, s33 offset:784
+; GFX11-NEXT:    scratch_load_b128 v[33:36], off, s33 offset:768
+; GFX11-NEXT:    scratch_load_b128 v[29:32], off, s33 offset:752
+; GFX11-NEXT:    scratch_load_b128 v[25:28], off, s33 offset:736
+; GFX11-NEXT:    scratch_load_b128 v[21:24], off, s33 offset:720
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:656
+; GFX11-NEXT:    scratch_load_b128 v[12:15], off, s33 offset:704
+; GFX11-NEXT:    scratch_load_b128 v[8:11], off, s33 offset:688
+; GFX11-NEXT:    scratch_load_b128 v[4:7], off, s33 offset:672
+; GFX11-NEXT:    s_waitcnt vmcnt(3)
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1632 ; 16-byte Folded Spill
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s33 offset:1552 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s33 offset:544
+; GFX11-NEXT:    s_clause 0x6 ; 112-byte Folded Spill
+; GFX11-NEXT:    scratch_store_b128 off, v[4:7], s33 offset:1648
+; GFX11-NEXT:    scratch_store_b128 off, v[8:11], s33 offset:1664
+; GFX11-NEXT:    scratch_store_b128 off, v[12:15], s33 offset:1680
+; GFX11-NEXT:    scratch_store_b128 off, v[16:19], s33 offset:1696
+; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s33 offset:1712
+; GFX11-NEXT:    scratch_store_b128 off, v[24:27], s33 offset:1728
+; GFX11-NEXT:    scratch_store_b128 off, v[28:31], s33 offset:1744
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:512
+; GFX11-NEXT:    v_dual_mov_b32 v15, v35 :: v_dual_mov_b32 v16, v36
+; GFX11-NEXT:    v_dual_mov_b32 v17, v37 :: v_dual_mov_b32 v18, v38
+; GFX11-NEXT:    v_dual_mov_b32 v11, v31 :: v_dual_mov_b32 v12, v32
+; GFX11-NEXT:    v_dual_mov_b32 v13, v33 :: v_dual_mov_b32 v14, v34
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s33 offset:1536 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s33 offset:560
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1760 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:528
+; GFX11-NEXT:    v_dual_mov_b32 v19, v39 :: v_dual_mov_b32 v20, v40
+; GFX11-NEXT:    v_dual_mov_b32 v15, v36 :: v_dual_mov_b32 v16, v37
+; GFX11-NEXT:    v_dual_mov_b32 v17, v38 :: v_dual_mov_b32 v18, v39
+; GFX11-NEXT:    v_dual_mov_b32 v9, v29 :: v_dual_mov_b32 v10, v30
+; GFX11-NEXT:    v_dual_mov_b32 v11, v32 :: v_dual_mov_b32 v12, v33
+; GFX11-NEXT:    v_dual_mov_b32 v13, v34 :: v_dual_mov_b32 v14, v35
+; GFX11-NEXT:    v_dual_mov_b32 v7, v28 :: v_dual_mov_b32 v8, v29
+; GFX11-NEXT:    v_dual_mov_b32 v9, v30 :: v_dual_mov_b32 v10, v31
+; GFX11-NEXT:    v_dual_mov_b32 v4, v25 :: v_dual_mov_b32 v5, v26
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[20:23], s33 offset:1616 ; 16-byte Folded Spill
-; GFX11-NEXT:    s_clause 0x1
-; GFX11-NEXT:    scratch_load_b128 v[20:23], off, s33 offset:576
-; GFX11-NEXT:    scratch_load_b128 v[51:54], off, s33 offset:592
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1616 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:544
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[51:54], s33 offset:1600 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_load_b128 v[51:54], off, s33 offset:608
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1600 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:560
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)
-; GFX11-NEXT:    scratch_store_b128 off, v[51:54], s33 offset:1584 ; 16-byte Folded Spill
-; GFX11-NEXT:    scratch_store_b128 off, v[46:49], s32
-; GFX11-NEXT:    scratch_store_b32 off, v19, s2
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1584 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:576
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1568 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:592
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1552 ; 16-byte Folded Spill
+; GFX11-NEXT:    scratch_load_b128 v[0:3], off, s33 offset:608
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    scratch_store_b128 off, v[0:3], s33 offset:1536 ; 16-byte Folded Spill
+; GFX11-NEXT:    v_dual_mov_b32 v0, 24 :: v_dual_mov_b32 v1, v22
+; GFX11-NEXT:    scratch_store_b128 off, v[44:47], s32
+; GFX11-NEXT:    s_clause 0x2 ; 44-byte Folded Spill
+; GFX11-NEXT:    scratch_store_b128 off, v[41:44], s33 offset:1776
+; GFX11-NEXT:    scratch_store_b128 off, v[45:48], s33 offset:1792
+; GFX11-NEXT:    scratch_store_b96 off, v[49:51], s33 offset:1808
+; GFX11-NEXT:    scratch_store_b32 off, v20, s2
 ; GFX11-NEXT:    scratch_store_b128 off, v[15:18], s3
 ; GFX11-NEXT:    scratch_store_b128 off, v[11:14], s35
 ; GFX11-NEXT:    scratch_store_b128 off, v[7:10], s36
+; GFX11-NEXT:    scratch_store_b32 off, v0, s37
+; GFX11-NEXT:    v_dual_mov_b32 v0, v21 :: v_dual_mov_b32 v3, v24
+; GFX11-NEXT:    v_mov_b32_e32 v2, v23
 ; GFX11-NEXT:    s_add_i32 s2, s32, 0x60
-; GFX11-NEXT:    v_dual_mov_b32 v51, v24 :: v_dual_mov_b32 v52, v25
-; GFX11-NEXT:    v_dual_mov_b32 v53, v26 :: v_dual_mov_b32 v18, v21
-; GFX11-NEXT:    scratch_store_b32 off, v6, s37
+; GFX11-NEXT:    v_dual_mov_b32 v1, v22 :: v_dual_mov_b32 v2, v23
 ; GFX11-NEXT:    scratch_store_b96 off, v[3:5], s2
+; GFX11-NEXT:    s_clause 0x7 ; 128-byte Folded Reload
+; GFX11-NEXT:    scratch_load_b128 v[24:27], off, s33 offset:1632
+; GFX11-NEXT:    scratch_load_b128 v[28:31], off, s33 offset:1648
+; GFX11-NEXT:    scratch_load_b128 v[32:35], off, s33 offset:1664
+; GFX11-NEXT:    scratch_load_b128 v[36:39], off, s33 offset:1680
+; GFX11-NEXT:    scratch_load_b128 v[40:43], off, s33 offset:1696
+; GFX11-NEXT:    scratch_load_b128 v[44:47], off, s33 offset:1712
+; GFX11-NEXT:    scratch_load_b128 v[48:51], off, s33 offset:1728
+; GFX11-NEXT:    scratch_load_b128 v[52:55], off, s33 offset:1744
 ; GFX11-NEXT:    s_add_i32 s2, s32, 0x50
 ; GFX11-NEXT:    s_add_i32 s3, s32, 64
 ; GFX11-NEXT:    s_add_i32 s35, s32, 48
 ; GFX11-NEXT:    s_add_i32 s36, s32, 32
-; GFX11-NEXT:    scratch_store_b128 off, v[39:42], s2
-; GFX11-NEXT:    scratch_store_b128 off, v[35:38], s3
-; GFX11-NEXT:    scratch_store_b128 off, v[31:34], s35
-; GFX11-NEXT:    scratch_store_b128 off, v[27:30], s36
+; GFX11-NEXT:    s_waitcnt vmcnt(4)
+; GFX11-NEXT:    v_dual_mov_b32 v19, v0 :: v_dual_mov_b32 v18, v39
+; GFX11-NEXT:    v_dual_mov_b32 v3, v24 :: v_dual_mov_b32 v4, v25
+; GFX11-NEXT:    v_dual_mov_b32 v5, v26 :: v_dual_mov_b32 v6, v27
+; GFX11-NEXT:    v_dual_mov_b32 v7, v28 :: v_dual_mov_b32 v8, v29
+; GFX11-NEXT:    v_dual_mov_b32 v9, v30 :: v_dual_mov_b32 v10, v31
+; GFX11-NEXT:    v_dual_mov_b32 v11, v32 :: v_dual_mov_b32 v12, v33
+; GFX11-NEXT:    v_dual_mov_b32 v13, v34 :: v_dual_mov_b32 v14, v35
+; GFX11-NEXT:    v_dual_mov_b32 v15, v36 :: v_dual_mov_b32 v16, v37
+; GFX11-NEXT:    v_dual_mov_b32 v17, v38 :: v_dual_mov_b32 v20, v1
+; GFX11-NEXT:    v_dual_mov_b32 v1, v4 :: v_dual_mov_b32 v0, v3
+; GFX11-NEXT:    v_dual_mov_b32 v2, v5 :: v_dual_mov_b32 v3, v6
+; GFX11-NEXT:    v_mov_b32_e32 v4, v7
+; GFX11-NEXT:    v_mov_b32_e32 v5, v8
+; GFX11-NEXT:    s_delay_alu instid0(VALU_DEP_4)
+; GFX11-NEXT:    v_dual_mov_b32 v6, v9 :: v_dual_mov_b32 v37, v0
+; GFX11-NEXT:    v_mov_b32_e32 v7, v10
+; GFX11-NEXT:    v_dual_mov_b32 v8, v11 :: v_dual_mov_b32 v39, v2
+; GFX11-NEXT:    v_mov_b32_e32 v9, v12
+; GFX11-NEXT:    v_mov_b32_e32 v10, v13
+; GFX11-NEXT:    v_dual_mov_b32 v11, v14 :: v_dual_mov_b32 v38, v1
+; GFX11-NEXT:    v_mov_b32_e32 v12, v15
+; GFX11-NEXT:    v_mov_b32_e32 v13, v16
+; GFX11-NEXT:    v_mov_b32_e32 v14, v17
+; GFX11-NEXT:    v_dual_mov_b32 v15, v18 :: v_dual_mov_b32 v16, v19
+; GFX11-NEXT:    v_dual_mov_b32 v17, v20 :: v_dual_mov_b32 v18, v23
+; GFX11-NEXT:    s_clause 0x2 ; 44-byte Folded Reload
+; GFX11-NEXT:    scratch_load_b128 v[19:22], off, s33 offset:1776
+; GFX11-NEXT:    scratch_load_b128 v[23:26], off, s33 offset:1792
+; GFX11-NEXT:    scratch_load_b96 v[27:29], off, s33 offset:1808
+; GFX11-NEXT:    scratch_store_b128 off, v[15:18], s2
+; GFX11-NEXT:    scratch_store_b128 off, v[11:14], s3
+; GFX11-NEXT:    scratch_store_b128 off, v[7:10], s35
+; GFX11-NEXT:    scratch_store_b128 off, v[3:6], s36
 ; GFX11-NEXT:    s_add_i32 s2, s32, 16
-; GFX11-NEXT:    v_dual_mov_b32 v17, v20 :: v_dual_mov_b32 v20, v23
-; GFX11-NEXT:    scratch_store_b128 off, v[50:53], s2
-; GFX11-NEXT:    s_clause 0x3 ; 64-byte Folded Reload
-; GFX11-NEXT:    scratch_load_b128 v[1:4], off, s33 offset:1568
-; GFX11-NEXT:    scratch_load_b128 v[5:8], off, s33 offset:1552
-; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s33 offset:1536
-; GFX11-NEXT:    scratch_load_b128 v[13:16], off, s33 offset:1616
+; GFX11-NEXT:    s_waitcnt vmcnt(0)
+; GFX11-NEXT:    v_dual_mov_b32 v29, v19 :: v_dual_mov_b32 v36, v26
+; GFX11-NEXT:    v_dual_mov_b32 v31, v21 :: v_dual_mov_b32 v30, v20
+; GFX11-NEXT:    scratch_store_b128 off, v[36:39], s2
+; GFX11-NEXT:    s_clause 0x6 ; 112-byte Folded Reload
+; GFX11-NEXT:    scratch_load_b128 v[1:4], off, s33 offset:1760
+; GFX11-NEXT:    scratch_load_b128 v[5:8], off, s33 offset:1616
+; GFX11-NEXT:    scratch_load_b128 v[9:12], off, s33 offset:1600
+; GFX11-NEXT:    scratch_load_b128 v[13:16], off, s33 offset:1584
+; GFX11-NEXT:    scratch_load_b128 v[17:20], off, s33 offset:1568
+; GFX11-NEXT:    scratch_load_b128 v[21:24], off, s33 offset:1552
+; GFX11-NEXT:    scratch_load_b128 v[25:28], off, s33 offset:1536
 ; GFX11-NEXT:    s_add_i32 s2, s33, 0x400
-; GFX11-NEXT:    s_delay_alu instid0(SALU_CYCLE_1)
-; GFX11-NEXT:    v_dual_mov_b32 v19, v22 :: v_dual_mov_b32 v0, s2
-; GFX11-NEXT:    s_clause 0x1 ; 32-byte Folded Reload
-; GFX11-NEXT:    scratch_load_b128 v[21:24], off, s33 offset:1600
-; GFX11-NEXT:    scratch_load_b128 v[25:28], off, s33 offset:1584
-; GFX11-NEXT:    v_dual_mov_b32 v29, v43 :: v_dual_mov_b32 v30, v44
-; GFX11-NEXT:    s_waitcnt vmcnt(5)
-; GFX11-NEXT:    v_mov_b32_e32 v1, 42
-; GFX11-NEXT:    v_mov_b32_e32 v31, v45
+; GFX11-NEXT:    s_waitcnt vmcnt(6)
+; GFX11-NEXT:    v_dual_mov_b32 v1, 42 :: v_dual_mov_b32 v0, s2
 ; GFX11-NEXT:    s_swappc_b64 s[30:31], s[0:1]
 ; GFX11-NEXT:    s_clause 0x7 ; 32-byte Folded Reload
 ; GFX11-NEXT:    scratch_load_b32 v47, off, s33
@@ -3441,7 +3503,7 @@ define amdgpu_gfx void @call_72xi32() #1 {
 ; GFX11-NEXT:    s_mov_b32 s32, s34
 ; GFX11-NEXT:    s_mov_b32 s34, s39
 ; GFX11-NEXT:    s_or_saveexec_b32 s0, -1
-; GFX11-NEXT:    scratch_load_b32 v56, off, s33 offset:1632 ; 4-byte Folded Reload
+; GFX11-NEXT:    scratch_load_b32 v56, off, s33 offset:1820 ; 4-byte Folded Reload
 ; GFX11-NEXT:    s_mov_b32 exec_lo, s0
 ; GFX11-NEXT:    s_mov_b32 s33, s38
 ; GFX11-NEXT:    s_waitcnt vmcnt(0)

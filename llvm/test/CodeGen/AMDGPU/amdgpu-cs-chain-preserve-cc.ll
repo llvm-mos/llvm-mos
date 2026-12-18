@@ -433,10 +433,8 @@ define amdgpu_cs_chain_preserve void @chain_preserve_to_chain_use_all_v0_v7(<3 x
 ; GISEL-GFX11-NEXT:    ;;#ASMSTART
 ; GISEL-GFX11-NEXT:    s_nop 0
 ; GISEL-GFX11-NEXT:    ;;#ASMEND
-; GISEL-GFX11-NEXT:    s_clause 0x3 ; 16-byte Folded Reload
+; GISEL-GFX11-NEXT:    s_clause 0x1 ; 8-byte Folded Reload
 ; GISEL-GFX11-NEXT:    scratch_load_b32 v8, off, s32 offset:4
-; GISEL-GFX11-NEXT:    scratch_load_b32 v9, off, s32 offset:8
-; GISEL-GFX11-NEXT:    scratch_load_b32 v10, off, s32 offset:12
 ; GISEL-GFX11-NEXT:    scratch_load_b32 v16, off, s32
 ; GISEL-GFX11-NEXT:    s_mov_b32 s4, chain_callee@abs32@lo
 ; GISEL-GFX11-NEXT:    s_mov_b32 s5, chain_callee@abs32@hi
@@ -455,10 +453,8 @@ define amdgpu_cs_chain_preserve void @chain_preserve_to_chain_use_all_v0_v7(<3 x
 ; GISEL-GFX10-NEXT:    ;;#ASMSTART
 ; GISEL-GFX10-NEXT:    s_nop 0
 ; GISEL-GFX10-NEXT:    ;;#ASMEND
-; GISEL-GFX10-NEXT:    s_clause 0x3 ; 16-byte Folded Reload
+; GISEL-GFX10-NEXT:    s_clause 0x1 ; 8-byte Folded Reload
 ; GISEL-GFX10-NEXT:    buffer_load_dword v8, off, s[48:51], s32 offset:4
-; GISEL-GFX10-NEXT:    buffer_load_dword v9, off, s[48:51], s32 offset:8
-; GISEL-GFX10-NEXT:    buffer_load_dword v10, off, s[48:51], s32 offset:12
 ; GISEL-GFX10-NEXT:    buffer_load_dword v16, off, s[48:51], s32
 ; GISEL-GFX10-NEXT:    s_mov_b32 s4, chain_callee@abs32@lo
 ; GISEL-GFX10-NEXT:    s_mov_b32 s5, chain_callee@abs32@hi
@@ -472,17 +468,15 @@ define amdgpu_cs_chain_preserve void @chain_preserve_to_chain_use_all_v0_v7(<3 x
 ; DAGISEL-GFX11-NEXT:    s_clause 0x3 ; 16-byte Folded Spill
 ; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v16, s32
 ; DAGISEL-GFX11-NEXT:    ; meta instruction
-; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v10, s32 offset:4
-; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v9, s32 offset:8
-; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v8, s32 offset:12
+; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v10, s32 offset:8
+; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v9, s32 offset:12
+; DAGISEL-GFX11-NEXT:    scratch_store_b32 off, v8, s32 offset:4
 ; DAGISEL-GFX11-NEXT:    s_mov_b32 s3, s0
 ; DAGISEL-GFX11-NEXT:    ;;#ASMSTART
 ; DAGISEL-GFX11-NEXT:    s_nop 0
 ; DAGISEL-GFX11-NEXT:    ;;#ASMEND
-; DAGISEL-GFX11-NEXT:    s_clause 0x3 ; 16-byte Folded Reload
-; DAGISEL-GFX11-NEXT:    scratch_load_b32 v8, off, s32 offset:12
-; DAGISEL-GFX11-NEXT:    scratch_load_b32 v9, off, s32 offset:8
-; DAGISEL-GFX11-NEXT:    scratch_load_b32 v10, off, s32 offset:4
+; DAGISEL-GFX11-NEXT:    s_clause 0x1 ; 8-byte Folded Reload
+; DAGISEL-GFX11-NEXT:    scratch_load_b32 v8, off, s32 offset:4
 ; DAGISEL-GFX11-NEXT:    scratch_load_b32 v16, off, s32
 ; DAGISEL-GFX11-NEXT:    s_mov_b32 s5, chain_callee@abs32@hi
 ; DAGISEL-GFX11-NEXT:    s_mov_b32 s4, chain_callee@abs32@lo
@@ -494,17 +488,15 @@ define amdgpu_cs_chain_preserve void @chain_preserve_to_chain_use_all_v0_v7(<3 x
 ; DAGISEL-GFX10:       ; %bb.0:
 ; DAGISEL-GFX10-NEXT:    s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)
 ; DAGISEL-GFX10-NEXT:    buffer_store_dword v16, off, s[48:51], s32 ; 4-byte Folded Spill
-; DAGISEL-GFX10-NEXT:    buffer_store_dword v10, off, s[48:51], s32 offset:4 ; 4-byte Folded Spill
-; DAGISEL-GFX10-NEXT:    buffer_store_dword v9, off, s[48:51], s32 offset:8 ; 4-byte Folded Spill
-; DAGISEL-GFX10-NEXT:    buffer_store_dword v8, off, s[48:51], s32 offset:12 ; 4-byte Folded Spill
+; DAGISEL-GFX10-NEXT:    buffer_store_dword v10, off, s[48:51], s32 offset:8 ; 4-byte Folded Spill
+; DAGISEL-GFX10-NEXT:    buffer_store_dword v9, off, s[48:51], s32 offset:12 ; 4-byte Folded Spill
+; DAGISEL-GFX10-NEXT:    buffer_store_dword v8, off, s[48:51], s32 offset:4 ; 4-byte Folded Spill
 ; DAGISEL-GFX10-NEXT:    s_mov_b32 s3, s0
 ; DAGISEL-GFX10-NEXT:    ;;#ASMSTART
 ; DAGISEL-GFX10-NEXT:    s_nop 0
 ; DAGISEL-GFX10-NEXT:    ;;#ASMEND
-; DAGISEL-GFX10-NEXT:    s_clause 0x3 ; 16-byte Folded Reload
-; DAGISEL-GFX10-NEXT:    buffer_load_dword v8, off, s[48:51], s32 offset:12
-; DAGISEL-GFX10-NEXT:    buffer_load_dword v9, off, s[48:51], s32 offset:8
-; DAGISEL-GFX10-NEXT:    buffer_load_dword v10, off, s[48:51], s32 offset:4
+; DAGISEL-GFX10-NEXT:    s_clause 0x1 ; 8-byte Folded Reload
+; DAGISEL-GFX10-NEXT:    buffer_load_dword v8, off, s[48:51], s32 offset:4
 ; DAGISEL-GFX10-NEXT:    buffer_load_dword v16, off, s[48:51], s32
 ; DAGISEL-GFX10-NEXT:    s_mov_b32 s5, chain_callee@abs32@hi
 ; DAGISEL-GFX10-NEXT:    s_mov_b32 s4, chain_callee@abs32@lo

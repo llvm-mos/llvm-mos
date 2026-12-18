@@ -48,26 +48,26 @@ define void @test1(ptr nocapture noundef writeonly %dst, i32 noundef signext %i_
 ; RV32-NEXT:  .LBB0_6: # %for.cond1.preheader.us.preheader
 ; RV32-NEXT:    add t4, s1, t5
 ; RV32-NEXT:    add t6, s2, t6
-; RV32-NEXT:    add t5, s3, s0
+; RV32-NEXT:    add s0, s3, s0
 ; RV32-NEXT:    j .LBB0_8
 ; RV32-NEXT:  # %bb.7: # %for.cond1.preheader.us.preheader
 ; RV32-NEXT:    mv t3, t2
 ; RV32-NEXT:  .LBB0_8: # %for.cond1.preheader.us.preheader
 ; RV32-NEXT:    .cfi_restore_state
 ; RV32-NEXT:    li t2, 0
-; RV32-NEXT:    sltu t6, a0, t6
-; RV32-NEXT:    sltu s0, a2, t4
-; RV32-NEXT:    and t6, t6, s0
-; RV32-NEXT:    or s0, a1, a3
-; RV32-NEXT:    sltu t5, a0, t5
+; RV32-NEXT:    sltu t5, a0, t6
+; RV32-NEXT:    sltu t6, a2, t4
+; RV32-NEXT:    and t5, t5, t6
+; RV32-NEXT:    or t6, a1, a3
+; RV32-NEXT:    sltu s0, a0, s0
 ; RV32-NEXT:    sltu t4, a4, t4
-; RV32-NEXT:    and t4, t5, t4
-; RV32-NEXT:    or t5, a1, a5
+; RV32-NEXT:    and t4, s0, t4
+; RV32-NEXT:    or s0, a1, a5
+; RV32-NEXT:    srli t6, t6, 31
 ; RV32-NEXT:    srli s0, s0, 31
-; RV32-NEXT:    srli t5, t5, 31
-; RV32-NEXT:    or t6, t6, s0
-; RV32-NEXT:    or t4, t4, t5
-; RV32-NEXT:    or t4, t6, t4
+; RV32-NEXT:    or t5, t5, t6
+; RV32-NEXT:    or t4, t4, s0
+; RV32-NEXT:    or t4, t5, t4
 ; RV32-NEXT:    sltu t3, a6, t3
 ; RV32-NEXT:    or t3, t3, t4
 ; RV32-NEXT:    andi t3, t3, 1
@@ -159,7 +159,6 @@ define void @test1(ptr nocapture noundef writeonly %dst, i32 noundef signext %i_
 ;
 ; RV64X60-LABEL: test1:
 ; RV64X60:       # %bb.0: # %entry
-; RV64X60-NEXT:    csrwi vxrm, 0
 ; RV64X60-NEXT:    blez a7, .LBB0_12
 ; RV64X60-NEXT:  # %bb.1: # %for.cond1.preheader.lr.ph
 ; RV64X60-NEXT:    blez a6, .LBB0_12
@@ -210,6 +209,7 @@ define void @test1(ptr nocapture noundef writeonly %dst, i32 noundef signext %i_
 ; RV64X60-NEXT:    or t4, t5, t4
 ; RV64X60-NEXT:    andi t4, t4, 1
 ; RV64X60-NEXT:    add t5, a0, a6
+; RV64X60-NEXT:    csrwi vxrm, 0
 ; RV64X60-NEXT:    j .LBB0_4
 ; RV64X60-NEXT:  .LBB0_3: # %for.cond1.for.cond.cleanup3_crit_edge.us
 ; RV64X60-NEXT:    # in Loop: Header=BB0_4 Depth=1

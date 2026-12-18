@@ -2,6 +2,7 @@
 # RUN: llc -mtriple=mos -run-pass=legalizer -verify-machineinstrs -o - %s | FileCheck %s
 ---
 name: const_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: const_ptr
@@ -12,6 +13,7 @@ body: |
 ...
 ---
 name: const_zp_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: const_zp_ptr
@@ -22,6 +24,7 @@ body: |
 ...
 ---
 name: mul_s2
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: mul_s2
@@ -45,6 +48,7 @@ body: |
 ...
 ---
 name: mul_s128
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: mul_s128
@@ -700,6 +704,7 @@ body: |
 ...
 ---
 name: udivrem
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: udivrem
@@ -723,6 +728,7 @@ body: |
 ...
 ---
 name: sdivrem
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sdivrem
@@ -746,6 +752,7 @@ body: |
 ...
 ---
 name: anyext_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: anyext_1
@@ -764,6 +771,7 @@ body: |
 ...
 ---
 name: sext_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sext_1
@@ -782,13 +790,14 @@ body: |
 ...
 ---
 name: sext_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sext_8
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY1]](s1), [[C2]], [[C]]
@@ -800,6 +809,7 @@ body: |
 ...
 ---
 name: sext_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sext_16
@@ -807,7 +817,7 @@ body: |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY2]](s1), [[C2]], [[C]]
@@ -821,6 +831,7 @@ body: |
 ...
 ---
 name: sext_32_24
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sext_32_24
@@ -829,7 +840,7 @@ body: |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s8) = COPY $y
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY2]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY2]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY3]](s1), [[C2]], [[C]]
@@ -844,6 +855,7 @@ body: |
 ...
 ---
 name: zext_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: zext_1
@@ -860,6 +872,7 @@ body: |
 ...
 ---
 name: zext_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: zext_8
@@ -873,6 +886,7 @@ body: |
 ...
 ---
 name: zext_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: zext_16
@@ -887,6 +901,7 @@ body: |
 ...
 ---
 name: trunc_anyext
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: trunc_anyext
@@ -899,6 +914,7 @@ body: |
 ...
 ---
 name: unmerge_anyext_to_copy
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: unmerge_anyext_to_copy
@@ -913,6 +929,7 @@ body: |
 ...
 ---
 name: unmerge_anyext_to_unmerge
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: unmerge_anyext_to_unmerge
@@ -928,6 +945,7 @@ body: |
 ...
 ---
 name: bswap_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: bswap_16
@@ -943,6 +961,7 @@ body: |
 ...
 ---
 name: inc_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: inc_16
@@ -958,6 +977,7 @@ body: |
 ...
 ---
 name: inc_by_sub
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: inc_by_sub
@@ -973,6 +993,7 @@ body: |
 ...
 ---
 name: inc_32
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: inc_32
@@ -994,6 +1015,7 @@ body: |
 ...
 ---
 name: dec_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: dec_16
@@ -1009,6 +1031,7 @@ body: |
 ...
 ---
 name: dec_by_add
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: dec_by_add
@@ -1024,6 +1047,7 @@ body: |
 ...
 ---
 name: dec_32
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: dec_32
@@ -1045,6 +1069,7 @@ body: |
 ...
 ---
 name: usubsat
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: usubsat
@@ -1052,7 +1077,7 @@ body: |
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 32
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[C]], [[C1]], [[C3]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[C]], [[C1]], [[C3]]
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC1]](s1), [[C2]], [[C3]]
     ; CHECK-NEXT: [[C4:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -1065,6 +1090,7 @@ body: |
 ...
 ---
 name: shl_1_8bit
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_1_8bit
@@ -1080,6 +1106,7 @@ body: |
 ...
 ---
 name: shl_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_1
@@ -1105,6 +1132,7 @@ body: |
 ...
 ---
 name: shl_2
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_2
@@ -1126,6 +1154,7 @@ body: |
 ...
 ---
 name: shl_5
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_5
@@ -1153,6 +1182,7 @@ body: |
 ...
 ---
 name: shl_9
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_9
@@ -1172,6 +1202,7 @@ body: |
 ...
 ---
 name: shl_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_16
@@ -1191,6 +1222,7 @@ body: |
 ...
 ---
 name: shl_var
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_var
@@ -1210,6 +1242,7 @@ body: |
 ...
 ---
 name: shl_var_17
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: shl_var_17
@@ -1238,6 +1271,7 @@ body: |
 ...
 ---
 name: lshr_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: lshr_1
@@ -1257,6 +1291,7 @@ body: |
 ...
 ---
 name: lshr_var
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: lshr_var
@@ -1276,13 +1311,14 @@ body: |
 ...
 ---
 name: ashr_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ashr_1
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: [[LSHRE:%[0-9]+]]:_(s8), [[LSHRE1:%[0-9]+]]:_(s1) = G_LSHRE [[COPY]], [[COPY1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s8) = COPY [[LSHRE]](s8)
@@ -1294,13 +1330,14 @@ body: |
 ...
 ---
 name: ashr_7
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ashr_7
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY1]](s1), [[C2]], [[C]]
@@ -1315,6 +1352,7 @@ body: |
 ...
 ---
 name: ashr_var_17
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ashr_var_17
@@ -1343,6 +1381,7 @@ body: |
 ...
 ---
 name: ashr_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ashr_16
@@ -1350,7 +1389,7 @@ body: |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $rc0
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[C]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC2]](s1), [[C1]], [[C2]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1369,6 +1408,7 @@ body: |
 ...
 ---
 name: rotl_narrow
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: rotl_narrow
@@ -1394,6 +1434,7 @@ body: |
 ...
 ---
 name: rotl_var_16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: rotl_var_16
@@ -1418,6 +1459,7 @@ body: |
 ...
 ---
 name: rotl_7
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: rotl_7
@@ -1435,6 +1477,7 @@ body: |
 ...
 ---
 name: rotr_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: rotr_1
@@ -1451,6 +1494,7 @@ body: |
 ...
 ---
 name: icmp_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ptr
@@ -1461,10 +1505,10 @@ body: |
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[PTRTOINT]](s16)
     ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(s8), [[UV3:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[PTRTOINT1]](s16)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV1]], [[UV3]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[UV3]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV]], [[UV2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[UV2]], [[C]]
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC9]](s1), [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[COPY2]](s1), [[COPY3]], [[C1]]
@@ -1476,6 +1520,7 @@ body: |
 ...
 ---
 name: icmp_zp_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_zp_ptr
@@ -1484,7 +1529,7 @@ body: |
     ; CHECK-NEXT: [[PTRTOINT:%[0-9]+]]:_(s8) = G_PTRTOINT [[COPY]](p1)
     ; CHECK-NEXT: [[PTRTOINT1:%[0-9]+]]:_(s8) = G_PTRTOINT [[COPY1]](p1)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[PTRTOINT]], [[PTRTOINT1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[PTRTOINT]], [[PTRTOINT1]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC4]](s1), [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1496,6 +1541,7 @@ body: |
 ...
 ---
 name: icmp_s3
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_s3
@@ -1504,7 +1550,7 @@ body: |
     ; CHECK-NEXT: [[AND:%[0-9]+]]:_(s8) = G_AND [[COPY]], [[C]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY [[AND]](s8)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[AND]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[AND]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC4]](s1), [[C1]], [[C2]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1517,6 +1563,7 @@ body: |
 ...
 ---
 name: icmp_eq_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_eq_s16
@@ -1525,10 +1572,10 @@ body: |
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY]](s16)
     ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(s8), [[UV3:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY1]](s16)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV1]], [[UV3]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[UV3]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV]], [[UV2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[UV2]], [[C]]
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC9]](s1), [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[COPY2]](s1), [[COPY3]], [[C1]]
@@ -1540,6 +1587,7 @@ body: |
 ...
 ---
 name: icmp_z_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_z_s16
@@ -1547,10 +1595,10 @@ body: |
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY]](s16)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV1]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[C]], [[C1]]
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC9]](s1), [[C1]], [[C2]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[COPY1]](s1), [[COPY2]], [[C2]]
@@ -1562,6 +1610,7 @@ body: |
 ...
 ---
 name: icmp_ule_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ule_s16
@@ -1570,10 +1619,10 @@ body: |
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY1]](s16)
     ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(s8), [[UV3:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY]](s16)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV1]], [[UV3]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[UV3]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV]], [[UV2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[UV2]], [[C]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:_(s1) = COPY [[SBC6]](s1)
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[COPY2]](s1), [[COPY4]], [[COPY3]]
     ; CHECK-NEXT: RTS implicit [[SELECT]](s1)
@@ -1584,6 +1633,7 @@ body: |
 ...
 ---
 name: icmp_slt_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_slt_s16
@@ -1592,13 +1642,13 @@ body: |
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY]](s16)
     ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(s8), [[UV3:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY1]](s16)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV]], [[UV2]], [[C]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV1]], [[UV3]], [[SBC1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[UV2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[UV3]], [[SBC1]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC5]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC8]](s1), [[XOR]], [[SBC5]]
-    ; CHECK-NEXT: [[SBC10:%[0-9]+]]:_(s8), [[SBC11:%[0-9]+]]:_(s1), [[SBC12:%[0-9]+]]:_, [[SBC13:%[0-9]+]]:_, [[SBC14:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C2]], [[C]]
+    ; CHECK-NEXT: [[SBC10:%[0-9]+]]:_(s8), [[SBC11:%[0-9]+]]:_(s1), [[SBC12:%[0-9]+]]:_(s1), [[SBC13:%[0-9]+]]:_(s1), [[SBC14:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C2]], [[C]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC12]](s1), [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1610,13 +1660,14 @@ body: |
 ...
 ---
 name: icmp_eq
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_eq
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC4]](s1), [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1628,13 +1679,14 @@ body: |
 ...
 ---
 name: icmp_ne
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ne
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC4]](s1), [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1651,13 +1703,14 @@ body: |
 ...
 ---
 name: icmp_ugt
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ugt
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[COPY]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[COPY]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -1672,13 +1725,14 @@ body: |
 ...
 ---
 name: icmp_ugt_254
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ugt_254
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY1]](s1)
     %0:_(s8) = COPY $a
@@ -1688,13 +1742,14 @@ body: |
 ...
 ---
 name: icmp_ugt_255
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ugt_255
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[C]], [[COPY]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[C]], [[COPY]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -1709,13 +1764,14 @@ body: |
 ...
 ---
 name: icmp_uge
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_uge
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY2]](s1)
     %0:_(s8) = COPY $a
@@ -1725,13 +1781,14 @@ body: |
 ...
 ---
 name: icmp_ult
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ult
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -1746,13 +1803,14 @@ body: |
 ...
 ---
 name: icmp_ule
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ule
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[COPY]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[COPY]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY2]](s1)
     %0:_(s8) = COPY $a
@@ -1762,13 +1820,14 @@ body: |
 ...
 ---
 name: icmp_ule_254
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ule_254
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -1783,13 +1842,14 @@ body: |
 ...
 ---
 name: icmp_ule_255
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_ule_255
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[C]], [[COPY]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[C]], [[COPY]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY1]](s1)
     %0:_(s8) = COPY $a
@@ -1799,18 +1859,19 @@ body: |
 ...
 ---
 name: icmp_sgt
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sgt
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[COPY]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[COPY]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C2]], [[C]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1822,18 +1883,19 @@ body: |
 ...
 ---
 name: icmp_sgt_126
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sgt_126
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 127
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C2]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C3]], [[C1]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C3]], [[C1]]
     ; CHECK-NEXT: [[C4:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C1]], [[C4]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1849,18 +1911,19 @@ body: |
 ...
 ---
 name: icmp_sgt_127
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sgt_127
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 127
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[C]], [[COPY]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[C]], [[COPY]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C2]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C3]], [[C1]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C3]], [[C1]]
     ; CHECK-NEXT: [[C4:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C1]], [[C4]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1872,18 +1935,19 @@ body: |
 ...
 ---
 name: icmp_sge
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sge
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C2]], [[C]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1899,18 +1963,19 @@ body: |
 ...
 ---
 name: icmp_slt
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_slt
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C2]], [[C]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1922,13 +1987,14 @@ body: |
 ...
 ---
 name: icmp_slt_0
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_slt_0
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC2]](s1), [[C1]], [[C2]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1940,13 +2006,14 @@ body: |
 ...
 ---
 name: icmp_slt_0_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_slt_0_s16
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[SBC2]](s1), [[C1]], [[C2]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT]](s1)
@@ -1960,18 +2027,19 @@ body: |
 ...
 ---
 name: icmp_sle
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sle
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY1]], [[COPY]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY1]], [[COPY]], [[C]]
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C2]], [[C]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C2]], [[C]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -1987,18 +2055,19 @@ body: |
 ...
 ---
 name: icmp_sle_126
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sle_126
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 127
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C2]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C3]], [[C1]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C3]], [[C1]]
     ; CHECK-NEXT: [[C4:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C1]], [[C4]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -2010,18 +2079,19 @@ body: |
 ...
 ---
 name: icmp_sle_127
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: icmp_sle_127
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 127
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[C]], [[COPY]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[C]], [[COPY]], [[C1]]
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(s8) = G_XOR [[SBC]], [[C2]]
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[SBC3]](s1), [[XOR]], [[SBC]]
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[SELECT]], [[C3]], [[C1]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[SELECT]], [[C3]], [[C1]]
     ; CHECK-NEXT: [[C4:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[SBC7]](s1), [[C1]], [[C4]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SELECT1]](s1)
@@ -2037,6 +2107,7 @@ body: |
 ...
 ---
 name: select_p
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: select_p
@@ -2060,6 +2131,7 @@ body: |
 ...
 ---
 name: select_zp
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: select_zp
@@ -2079,13 +2151,14 @@ body: |
 ...
 ---
 name: abs
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: abs
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[SUB:%[0-9]+]]:_(s8) = G_SUB [[C]], [[COPY]]
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY1]](s1), [[SUB]], [[COPY]]
@@ -2096,6 +2169,7 @@ body: |
 ...
 ---
 name: ptradd
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptradd
@@ -2117,6 +2191,7 @@ body: |
 ...
 ---
 name: ptr_inc
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptr_inc
@@ -2130,6 +2205,7 @@ body: |
 ...
 ---
 name: ptr_dec
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptr_dec
@@ -2143,6 +2219,7 @@ body: |
 ...
 ---
 name: ptradd_zp
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptradd_zp
@@ -2159,6 +2236,7 @@ body: |
 ...
 ---
 name: ptrmask
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptrmask
@@ -2179,6 +2257,7 @@ body: |
 ...
 ---
 name: ptrmask_zp
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ptrmask_zp
@@ -2195,6 +2274,7 @@ body: |
 ...
 ---
 name: uaddo
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: uaddo
@@ -2210,6 +2290,7 @@ body: |
 ...
 ---
 name: saddo
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: saddo
@@ -2225,13 +2306,14 @@ body: |
 ...
 ---
 name: usubo
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: usubo
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -2246,13 +2328,14 @@ body: |
 ...
 ---
 name: ssubo
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ssubo
     ; CHECK: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SBC3]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY2]](s8), implicit [[COPY3]](s1)
@@ -2263,6 +2346,7 @@ body: |
 ...
 ---
 name: usube
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: usube
@@ -2272,7 +2356,7 @@ body: |
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[COPY2]](s1), [[C1]], [[C]]
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[SELECT]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[SELECT]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 1
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
@@ -2288,6 +2372,7 @@ body: |
 ...
 ---
 name: ssube
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: ssube
@@ -2297,7 +2382,7 @@ body: |
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[COPY2]](s1), [[C1]], [[C]]
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[SELECT]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[SELECT]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:_(s1) = COPY [[SBC3]](s1)
     ; CHECK-NEXT: RTS implicit [[COPY3]](s8), implicit [[COPY4]](s1)
@@ -2309,6 +2394,7 @@ body: |
 ...
 ---
 name: load_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_ptr
@@ -2326,6 +2412,7 @@ body: |
 ...
 ---
 name: load_constant_addr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_constant_addr
@@ -2338,6 +2425,7 @@ body: |
 ...
 ---
 name: load_constant_zp_addr_negative
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_constant_zp_addr_negative
@@ -2350,6 +2438,7 @@ body: |
 ...
 ---
 name: load_constant_ptradd_zext_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_constant_ptradd_zext_8
@@ -2365,6 +2454,7 @@ body: |
 ...
 ---
 name: load_constant_zext_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_constant_zext_1
@@ -2383,6 +2473,7 @@ body: |
 ...
 ---
 name: load_variable_ptradd_zext_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_variable_ptradd_zext_8
@@ -2399,6 +2490,7 @@ body: |
 ...
 ---
 name: load_ptradd_const8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_ptradd_const8
@@ -2414,6 +2506,7 @@ body: |
 ...
 ---
 name: load_zp_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_zp_ptr
@@ -2428,6 +2521,7 @@ body: |
 ...
 ---
 name: load_zp_constant_addr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_zp_constant_addr
@@ -2440,6 +2534,7 @@ body: |
 ...
 ---
 name: load_zp_constant_ptradd_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_zp_constant_ptradd_8
@@ -2455,6 +2550,7 @@ body: |
 ...
 ---
 name: load_zp_constant_zext_1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_zp_constant_zext_1
@@ -2473,6 +2569,7 @@ body: |
 ...
 ---
 name: load_zp_ptradd_const8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_zp_ptradd_const8
@@ -2488,6 +2585,7 @@ body: |
 ...
 ---
 name: store_ptradd_zext_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: store_ptradd_zext_8
@@ -2504,6 +2602,7 @@ body: |
 ...
 ---
 name: store_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: store_ptr
@@ -2523,6 +2622,7 @@ body: |
 ...
 ---
 name: store_zp_ptradd_8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: store_zp_ptradd_8
@@ -2543,6 +2643,7 @@ body: |
 ...
 ---
 name: store_zp_ptr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: store_zp_ptr
@@ -2559,6 +2660,7 @@ body: |
 ...
 ---
 name: sextload
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: sextload
@@ -2566,7 +2668,7 @@ body: |
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 0
     ; CHECK-NEXT: [[LOAD_INDIR_IDX:%[0-9]+]]:_(s8) = G_LOAD_INDIR_IDX [[COPY]](p0), [[C]] :: (load (s8))
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[LOAD_INDIR_IDX]], [[C]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[LOAD_INDIR_IDX]], [[C]], [[C1]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC2]](s1)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s8) = G_SELECT [[COPY1]](s1), [[C2]], [[C]]
@@ -2578,6 +2680,7 @@ body: |
 ...
 ---
 name: zextload
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: zextload
@@ -2592,6 +2695,7 @@ body: |
 ...
 ---
 name: brcond
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: brcond
@@ -2604,6 +2708,7 @@ body: |
 ...
 ---
 name: brcond_not
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: brcond_not
@@ -2618,6 +2723,7 @@ body: |
 ...
 ---
 name: brcond_icmp_ne
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: brcond_icmp_ne
@@ -2626,7 +2732,7 @@ body: |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY $x
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[COPY]], [[COPY1]], [[C]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[COPY]], [[COPY1]], [[C]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: G_BRCOND_IMM [[COPY2]](s1), %bb.0, 0
     %0:_(s8) = COPY $a
@@ -2636,6 +2742,7 @@ body: |
 ...
 ---
 name: brcond_cmpz_s16
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: brcond_cmpz_s16
@@ -2654,6 +2761,7 @@ body: |
 ...
 ---
 name: brjt
+tracksRegLiveness: false
 jumpTable:
   kind: block-address
   entries:
@@ -2674,6 +2782,7 @@ body: |
 ...
 ---
 name: vaarg
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: vaarg
@@ -2707,6 +2816,7 @@ body: |
 ...
 ---
 name: alloca
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: alloca
@@ -2717,10 +2827,10 @@ body: |
     ; CHECK-NEXT: [[UV:%[0-9]+]]:_(s8), [[UV1:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[PTRTOINT]](s16)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV]], [[C]], [[C3]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[C]], [[C3]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV1]], [[C1]], [[COPY2]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[C1]], [[COPY2]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s8) = COPY [[SBC5]](s8)
     ; CHECK-NEXT: [[MV:%[0-9]+]]:_(s16) = G_MERGE_VALUES [[COPY1]](s8), [[COPY3]](s8)
     ; CHECK-NEXT: [[INTTOPTR:%[0-9]+]]:_(p0) = G_INTTOPTR [[MV]](s16)
@@ -2733,6 +2843,7 @@ body: |
 ...
 ---
 name: va_copy
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: va_copy
@@ -2756,6 +2867,7 @@ body: |
 ...
 ---
 name: trap
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: trap
@@ -2766,6 +2878,7 @@ body: |
 ...
 ---
 name: dyn_stackalloc
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: dyn_stackalloc
@@ -2776,10 +2889,10 @@ body: |
     ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(s8), [[UV3:%[0-9]+]]:_(s8) = G_UNMERGE_VALUES [[COPY]](s16)
     ; CHECK-NEXT: [[C:%[0-9]+]]:_(s1) = G_CONSTANT i1 false
     ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[UV]], [[UV2]], [[C1]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[UV]], [[UV2]], [[C1]]
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s8) = COPY [[SBC]](s8)
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[UV1]], [[UV3]], [[COPY3]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[UV1]], [[UV3]], [[COPY3]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:_(s8) = COPY [[SBC5]](s8)
     ; CHECK-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 -8
     ; CHECK-NEXT: [[C3:%[0-9]+]]:_(s8) = G_CONSTANT i8 -1
@@ -2796,6 +2909,7 @@ body: |
 ...
 ---
 name: cse_shle
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: cse_shle
@@ -2813,6 +2927,7 @@ body: |
 ...
 ---
 name: cse_lshr
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: cse_lshr
@@ -2830,6 +2945,7 @@ body: |
 ...
 ---
 name: freeze_s1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: freeze_s1
@@ -2842,6 +2958,7 @@ body: |
 ...
 ---
 name: freeze_s8
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: freeze_s8
@@ -2854,6 +2971,7 @@ body: |
 ...
 ---
 name: freeze_s32
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: freeze_s32
@@ -2867,6 +2985,7 @@ body: |
 ...
 ---
 name: freeze_p0
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: freeze_p0
@@ -2879,6 +2998,7 @@ body: |
 ...
 ---
 name: freeze_p1
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: freeze_p1
@@ -2891,6 +3011,7 @@ body: |
 ...
 ---
 name: memcpy
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memcpy
@@ -2920,6 +3041,7 @@ body: |
 ...
 ---
 name: memcpy_large
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memcpy_large
@@ -2952,6 +3074,7 @@ body: |
 ...
 ---
 name: memmove
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memmove
@@ -2981,6 +3104,7 @@ body: |
 ...
 ---
 name: memmove_large
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memmove_large
@@ -3013,6 +3137,7 @@ body: |
 ...
 ---
 name: memset
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memset
@@ -3036,6 +3161,7 @@ body: |
 ...
 ---
 name: memset_large
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: memset_large
@@ -3064,6 +3190,7 @@ body: |
 ...
 ---
 name: addrspace_cast_data_zp
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: addrspace_cast_data_zp
@@ -3082,6 +3209,7 @@ body: |
 ...
 ---
 name: addrspace_cast_zp_data
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: addrspace_cast_zp_data
@@ -3101,6 +3229,7 @@ body: |
 ...
 ---
 name: fabs
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: fabs
@@ -3114,6 +3243,7 @@ body: |
 ...
 ---
 name: fneg
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: fneg
@@ -3127,6 +3257,7 @@ body: |
 ...
 ---
 name: fptoui_sat
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: fptoui_sat
@@ -3177,6 +3308,7 @@ body: |
 ...
 ---
 name: fptosi_sat
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: fptosi_sat
@@ -3197,25 +3329,21 @@ body: |
     ; CHECK-NEXT: [[AND3:%[0-9]+]]:_(s8) = G_AND [[LOAD_INDIR_IDX3]], [[C5]]
     ; CHECK-NEXT: [[C6:%[0-9]+]]:_(s8) = G_CONSTANT i8 -128
     ; CHECK-NEXT: [[C7:%[0-9]+]]:_(s1) = G_CONSTANT i1 true
-    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_, [[SBC3:%[0-9]+]]:_, [[SBC4:%[0-9]+]]:_ = G_SBC [[AND3]], [[C5]], [[C7]]
+    ; CHECK-NEXT: [[SBC:%[0-9]+]]:_(s8), [[SBC1:%[0-9]+]]:_(s1), [[SBC2:%[0-9]+]]:_(s1), [[SBC3:%[0-9]+]]:_(s1), [[SBC4:%[0-9]+]]:_(s1) = G_SBC [[AND3]], [[C5]], [[C7]]
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s1) = COPY [[SBC4]](s1)
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s1) = COPY [[SBC1]](s1)
-    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_, [[SBC8:%[0-9]+]]:_, [[SBC9:%[0-9]+]]:_ = G_SBC [[AND2]], [[C6]], [[C7]]
+    ; CHECK-NEXT: [[SBC5:%[0-9]+]]:_(s8), [[SBC6:%[0-9]+]]:_(s1), [[SBC7:%[0-9]+]]:_(s1), [[SBC8:%[0-9]+]]:_(s1), [[SBC9:%[0-9]+]]:_(s1) = G_SBC [[AND2]], [[C6]], [[C7]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:_(s1) = COPY [[SBC9]](s1)
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:_(s1) = COPY [[SBC6]](s1)
-    ; CHECK-NEXT: [[SBC10:%[0-9]+]]:_(s8), [[SBC11:%[0-9]+]]:_(s1), [[SBC12:%[0-9]+]]:_, [[SBC13:%[0-9]+]]:_, [[SBC14:%[0-9]+]]:_ = G_SBC [[AND1]], [[C]], [[C7]]
+    ; CHECK-NEXT: [[SBC10:%[0-9]+]]:_(s8), [[SBC11:%[0-9]+]]:_(s1), [[SBC12:%[0-9]+]]:_(s1), [[SBC13:%[0-9]+]]:_(s1), [[SBC14:%[0-9]+]]:_(s1) = G_SBC [[AND1]], [[C]], [[C7]]
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:_(s1) = COPY [[SBC14]](s1)
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:_(s1) = COPY [[SBC11]](s1)
-    ; CHECK-NEXT: [[SBC15:%[0-9]+]]:_(s8), [[SBC16:%[0-9]+]]:_(s1), [[SBC17:%[0-9]+]]:_, [[SBC18:%[0-9]+]]:_, [[SBC19:%[0-9]+]]:_ = G_SBC [[AND]], [[C1]], [[C7]]
+    ; CHECK-NEXT: [[SBC15:%[0-9]+]]:_(s8), [[SBC16:%[0-9]+]]:_(s1), [[SBC17:%[0-9]+]]:_(s1), [[SBC18:%[0-9]+]]:_(s1), [[SBC19:%[0-9]+]]:_(s1) = G_SBC [[AND]], [[C1]], [[C7]]
     ; CHECK-NEXT: [[COPY7:%[0-9]+]]:_(s1) = COPY [[SBC16]](s1)
     ; CHECK-NEXT: [[SELECT:%[0-9]+]]:_(s1) = G_SELECT [[COPY5]](s1), [[COPY7]], [[COPY6]]
     ; CHECK-NEXT: [[SELECT1:%[0-9]+]]:_(s1) = G_SELECT [[COPY3]](s1), [[SELECT]], [[COPY4]]
     ; CHECK-NEXT: [[SELECT2:%[0-9]+]]:_(s1) = G_SELECT [[COPY1]](s1), [[SELECT1]], [[COPY2]]
-    ; CHECK-NEXT: [[COPY8:%[0-9]+]]:_(s8) = COPY [[C]](s8)
-    ; CHECK-NEXT: [[SELECT3:%[0-9]+]]:_(s8) = G_SELECT [[SELECT2]](s1), [[C1]], [[C]]
-    ; CHECK-NEXT: [[OR:%[0-9]+]]:_(s8) = G_OR [[COPY8]], [[SELECT3]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s8)
-    ; CHECK-NEXT: [[COPY9:%[0-9]+]]:_(s1) = COPY [[TRUNC]](s1)
+    ; CHECK-NEXT: [[COPY8:%[0-9]+]]:_(s1) = COPY [[SELECT2]](s1)
     ; CHECK-NEXT: [[C8:%[0-9]+]]:_(s8) = G_CONSTANT i8 79
     ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $rs0, implicit $rs0
     ; CHECK-NEXT: $a = COPY [[LOAD_INDIR_IDX]](s8)
@@ -3227,36 +3355,36 @@ body: |
     ; CHECK-NEXT: $rc6 = COPY [[C]](s8)
     ; CHECK-NEXT: $rc7 = COPY [[C8]](s8)
     ; CHECK-NEXT: JSR &fmaxf, mos_csr, implicit $a, implicit $x, implicit $rc2, implicit $rc3, implicit $rc4, implicit $rc5, implicit $rc6, implicit $rc7, implicit-def $a, implicit-def $x, implicit-def $rc2, implicit-def $rc3
-    ; CHECK-NEXT: [[COPY10:%[0-9]+]]:_(s8) = COPY $a
-    ; CHECK-NEXT: [[COPY11:%[0-9]+]]:_(s8) = COPY $x
-    ; CHECK-NEXT: [[COPY12:%[0-9]+]]:_(s8) = COPY $rc2
-    ; CHECK-NEXT: [[COPY13:%[0-9]+]]:_(s8) = COPY $rc3
+    ; CHECK-NEXT: [[COPY9:%[0-9]+]]:_(s8) = COPY $a
+    ; CHECK-NEXT: [[COPY10:%[0-9]+]]:_(s8) = COPY $x
+    ; CHECK-NEXT: [[COPY11:%[0-9]+]]:_(s8) = COPY $rc2
+    ; CHECK-NEXT: [[COPY12:%[0-9]+]]:_(s8) = COPY $rc3
     ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $rs0, implicit $rs0
     ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $rs0, implicit $rs0
-    ; CHECK-NEXT: $a = COPY [[COPY10]](s8)
-    ; CHECK-NEXT: $x = COPY [[COPY11]](s8)
-    ; CHECK-NEXT: $rc2 = COPY [[COPY12]](s8)
-    ; CHECK-NEXT: $rc3 = COPY [[COPY13]](s8)
+    ; CHECK-NEXT: $a = COPY [[COPY9]](s8)
+    ; CHECK-NEXT: $x = COPY [[COPY10]](s8)
+    ; CHECK-NEXT: $rc2 = COPY [[COPY11]](s8)
+    ; CHECK-NEXT: $rc3 = COPY [[COPY12]](s8)
     ; CHECK-NEXT: $rc4 = COPY [[C]](s8)
     ; CHECK-NEXT: $rc5 = COPY [[C]](s8)
     ; CHECK-NEXT: $rc6 = COPY [[C]](s8)
     ; CHECK-NEXT: $rc7 = COPY [[C8]](s8)
     ; CHECK-NEXT: JSR &fminf, mos_csr, implicit $a, implicit $x, implicit $rc2, implicit $rc3, implicit $rc4, implicit $rc5, implicit $rc6, implicit $rc7, implicit-def $a, implicit-def $x, implicit-def $rc2, implicit-def $rc3
-    ; CHECK-NEXT: [[COPY14:%[0-9]+]]:_(s8) = COPY $a
-    ; CHECK-NEXT: [[COPY15:%[0-9]+]]:_(s8) = COPY $x
-    ; CHECK-NEXT: [[COPY16:%[0-9]+]]:_(s8) = COPY $rc2
-    ; CHECK-NEXT: [[COPY17:%[0-9]+]]:_(s8) = COPY $rc3
+    ; CHECK-NEXT: [[COPY13:%[0-9]+]]:_(s8) = COPY $a
+    ; CHECK-NEXT: [[COPY14:%[0-9]+]]:_(s8) = COPY $x
+    ; CHECK-NEXT: [[COPY15:%[0-9]+]]:_(s8) = COPY $rc2
+    ; CHECK-NEXT: [[COPY16:%[0-9]+]]:_(s8) = COPY $rc3
     ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $rs0, implicit $rs0
     ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $rs0, implicit $rs0
-    ; CHECK-NEXT: $a = COPY [[COPY14]](s8)
-    ; CHECK-NEXT: $x = COPY [[COPY15]](s8)
-    ; CHECK-NEXT: $rc2 = COPY [[COPY16]](s8)
-    ; CHECK-NEXT: $rc3 = COPY [[COPY17]](s8)
+    ; CHECK-NEXT: $a = COPY [[COPY13]](s8)
+    ; CHECK-NEXT: $x = COPY [[COPY14]](s8)
+    ; CHECK-NEXT: $rc2 = COPY [[COPY15]](s8)
+    ; CHECK-NEXT: $rc3 = COPY [[COPY16]](s8)
     ; CHECK-NEXT: JSR &__fixunssfsi, mos_csr, implicit $a, implicit $x, implicit $rc2, implicit $rc3, implicit-def $a, implicit-def $x, implicit-def $rc2, implicit-def $rc3
-    ; CHECK-NEXT: [[COPY18:%[0-9]+]]:_(s8) = COPY $a
+    ; CHECK-NEXT: [[COPY17:%[0-9]+]]:_(s8) = COPY $a
     ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $rs0, implicit $rs0
-    ; CHECK-NEXT: [[SELECT4:%[0-9]+]]:_(s8) = G_SELECT [[COPY9]](s1), [[C]], [[COPY18]]
-    ; CHECK-NEXT: RTS implicit [[SELECT4]](s8)
+    ; CHECK-NEXT: [[SELECT3:%[0-9]+]]:_(s8) = G_SELECT [[COPY8]](s1), [[C]], [[COPY17]]
+    ; CHECK-NEXT: RTS implicit [[SELECT3]](s8)
     %0:_(p0) = COPY $rs0
     %1:_(s32) = G_LOAD %0 :: (load 4)
     %2:_(s32) = G_INTRINSIC intrinsic(@llvm.fptosi.sat), %1
@@ -3265,6 +3393,7 @@ body: |
 ...
 ---
 name: modf_f32
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: modf_f32
@@ -3312,6 +3441,7 @@ body: |
 ...
 ---
 name: modf_f64
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: modf_f64
@@ -3387,6 +3517,7 @@ body: |
 ...
 ---
 name: load_store_vector
+tracksRegLiveness: false
 body: |
   bb.0.entry:
     ; CHECK-LABEL: name: load_store_vector

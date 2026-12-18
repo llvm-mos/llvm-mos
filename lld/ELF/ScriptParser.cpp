@@ -614,7 +614,9 @@ SmallVector<SectionCommand *, 0> ScriptParser::readOverlay() {
       // Use first section address for subsequent sections. Ensure the first
       // section, even if empty, is not discarded.
       osd->osec.usedInExpression = true;
-      addrExpr = [=]() -> ExprValue { return {&osd->osec, false, 0, ""}; };
+      addrExpr = [=]() -> ExprValue {
+        return {&osd->osec.anchor, false, 0, ""};
+      };
     }
     v.push_back(osd);
     prev = &osd->osec;
@@ -650,7 +652,7 @@ SmallVector<SectionCommand *, 0> ScriptParser::readOverlay() {
 
 SectionClassDesc *ScriptParser::readSectionClassDescription() {
   StringRef name = readSectionClassName();
-  SectionClassDesc *desc = make<SectionClassDesc>(name);
+  SectionClassDesc *desc = make<SectionClassDesc>(ctx, name);
   if (!ctx.script->sectionClasses.insert({CachedHashStringRef(name), desc})
            .second)
     setError("section class '" + name + "' already defined");
@@ -663,7 +665,7 @@ SectionClassDesc *ScriptParser::readSectionClassDescription() {
       if (!isd->classRef.empty())
         setError("section class '" + name + "' references class '" +
                  isd->classRef + "'");
-      desc->sc.commands.push_back(isd);
+      desc->commands.push_back(isd);
     }
   }
   return desc;
@@ -1577,7 +1579,7 @@ Expr ScriptParser::readPrimary() {
     osec->usedInExpression = true;
     return [=, s = ctx.script]() -> ExprValue {
       checkIfExists(*s, *osec, location);
-      return {osec, false, 0, location};
+      return {&osec->anchor, false, 0, location};
     };
   }
   if (tok == "ALIGN") {

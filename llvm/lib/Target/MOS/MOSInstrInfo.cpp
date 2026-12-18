@@ -211,12 +211,13 @@ unsigned MOSInstrInfo::getInstSizeInBytes(const MachineInstr &MI) const {
   default: {
     unsigned Size = get(MI.getOpcode()).getSize();
     if (!Size)
-      Size = MCAI.getMaxInstLength(STI);
+      Size = MOS::getMaxInstLength(*STI);
     return Size;
   }
   case MOS::INLINEASM:
   case MOS::INLINEASM_BR:
-    return getInlineAsmLength(MI.getOperand(0).getSymbolName(), MCAI, STI);
+    return getInlineAsmLength(MI.getOperand(0).getSymbolName(), MCAI,
+                              MOS::getMaxInstLength(*STI));
   }
 }
 
@@ -1612,7 +1613,7 @@ void MOSInstrInfo::expandLDImm1(MachineIRBuilder &Builder) const {
         Builder.buildInstr(MOS::PH, {}, {Register(MOS::P)});
         Builder.buildInstr(MOS::PL, {ACopy}, {});
         Builder.buildInstr(MOS::ORAImm, {ACopy}, {ACopy, INT64_C(0x40)});
-        Builder.buildInstr(MOS::PH).addUse(ACopy, RegState::Kill);
+        Builder.buildInstr(MOS::PH).addUse(ACopy);
         Builder.buildInstr(MOS::PL, {MOS::P}, {});
         MI.eraseFromParent();
         return;

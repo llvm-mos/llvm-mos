@@ -40,9 +40,7 @@ MOS::MOS(Ctx &ctx) : TargetInfo(ctx) {
   defaultCommonPageSize = 1;
 }
 
-static uint32_t getEFlags(InputFile *file) {
-  return cast<ObjFile<ELF32LE>>(file)->getObj().getHeader().e_flags;
-}
+static uint32_t getEFlags(InputFile *file) { return file->eflags; }
 
 uint32_t MOS::calcEFlags() const {
   uint32_t outputFlags = 0;

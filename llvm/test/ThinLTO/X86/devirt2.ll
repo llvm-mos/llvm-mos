@@ -130,12 +130,12 @@
 ; RUN: llvm-nm %t5.1 | FileCheck %s --check-prefix=NM-HYBRID1
 ; RUN: llvm-nm %t5.2 | FileCheck %s --check-prefix=NM-HYBRID2
 
-; NM-HYBRID1-DAG: U _ZN1A1nEi.{{[0-9a-f]*}}
-; NM-HYBRID1-DAG: U _ZN1E1mEi.{{[0-9a-f]*}}
+; NM-HYBRID1-DAG: U _ZN1A1nEi.llvm.{{[0-9a-f]+}}
+; NM-HYBRID1-DAG: U _ZN1E1mEi.llvm.{{[0-9a-f]+}}
 ; NM-HYBRID1-DAG: U _ZN1D1mEi
 
-; NM-HYBRID2-DAG: T _ZN1A1nEi.{{[0-9a-f]*}}
-; NM-HYBRID2-DAG: T _ZN1E1mEi.{{[0-9a-f]*}}
+; NM-HYBRID2-DAG: T _ZN1A1nEi.llvm.{{[0-9a-f]+}}
+; NM-HYBRID2-DAG: T _ZN1E1mEi.llvm.{{[0-9a-f]+}}
 ; NM-HYBRID2-DAG: W _ZN1D1mEi
 ; NM-HYBRID2-DAG: T _ZN1B1fEi
 ; NM-HYBRID2-DAG: T _ZN1C1fEi
@@ -202,7 +202,7 @@ entry:
 ; CHECK-IR1-LABEL: ret i32
 ; CHECK-IR1-LABEL: }
 
-; CHECK-IR2: define noundef i32 @test2
+; CHECK-IR2: define i32 @test2
 ; CHECK-IR2-NEXT: entry:
 ; Check that the call was devirtualized. Ignore extra character before
 ; symbol name which would happen if it was promoted during module

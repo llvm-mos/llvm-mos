@@ -26,10 +26,10 @@ define float @modf_f32(float %x, ptr %ip) {
 define double @modf_f64(double %x, ptr %ip) {
 ; CHECK-LABEL: modf_f64:
 ; CHECK:         ldy #mos16lo(.Lmodf_f64_sstk)
-; CHECK-NEXT:    lda #mos16hi(.Lmodf_f64_sstk)
 ; CHECK-NEXT:    sty __rc8
-; CHECK-NEXT:    sta __rc9
-; CHECK:         jsr modf
+; CHECK-NEXT:    ldy #mos16hi(.Lmodf_f64_sstk)
+; CHECK-NEXT:    sty __rc9
+; CHECK-NEXT:    jsr modf
 ; CHECK:         lda .Lmodf_f64_sstk
 ; CHECK:         ldy .Lmodf_f64_sstk+7
 ; CHECK:         sta (__rc20),y

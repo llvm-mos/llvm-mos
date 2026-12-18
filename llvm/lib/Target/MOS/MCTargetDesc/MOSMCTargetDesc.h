@@ -95,6 +95,9 @@ enum TSFlag {
 };
 
 bool isZeroPageSectionName(StringRef Name);
+
+/// The longest instruction the subtarget can encode, in bytes.
+unsigned getMaxInstLength(const MCSubtargetInfo &STI);
 } // namespace MOS
 } // namespace llvm
 

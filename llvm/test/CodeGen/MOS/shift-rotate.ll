@@ -9,7 +9,8 @@ declare i16 @llvm.fshr.i16 (i16 %a, i16 %b, i16 %c)
 
 define i16 @shl_1(i16 %a) {
 ; CHECK-LABEL: shl_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    rol __rc2
@@ -21,7 +22,8 @@ entry:
 }
 define i16 @shl_2(i16 %a) {
 ; CHECK-LABEL: shl_2:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    rol __rc2
@@ -35,7 +37,8 @@ entry:
 }
 define i16 @shl_4(i16 %a) {
 ; CHECK-LABEL: shl_4:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    rol __rc2
@@ -53,7 +56,8 @@ entry:
 }
 define i16 @shl_5(i16 %a) {
 ; CHECK-LABEL: shl_5:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    stx __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -74,7 +78,8 @@ entry:
 }
 define i16 @shl_7(i16 %a) {
 ; CHECK-LABEL: shl_7:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    lsr
@@ -89,7 +94,8 @@ entry:
 }
 define i16 @shl_8(i16 %a) {
 ; CHECK-LABEL: shl_8:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    tax
 ; CHECK-NEXT:    lda #0
 ; CHECK-NEXT:    rts
@@ -99,7 +105,8 @@ entry:
 }
 define i16 @shl_15(i16 %a) {
 ; CHECK-LABEL: shl_15:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    lsr
 ; CHECK-NEXT:    lda #0
 ; CHECK-NEXT:    ror
@@ -114,7 +121,8 @@ entry:
 
 define i32 @shl_32_1(i32 %a) {
 ; CHECK-LABEL: shl_32_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc4
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    rol __rc4
@@ -129,7 +137,8 @@ entry:
 
 define i16 @lshr_1(i16 %a) {
 ; CHECK-LABEL: lshr_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    lsr __rc2
 ; CHECK-NEXT:    ror
@@ -141,7 +150,8 @@ entry:
 }
 define i16 @lshr_2(i16 %a) {
 ; CHECK-LABEL: lshr_2:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    lsr __rc2
 ; CHECK-NEXT:    ror
@@ -155,7 +165,8 @@ entry:
 }
 define i16 @lshr_4(i16 %a) {
 ; CHECK-LABEL: lshr_4:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    lsr __rc2
 ; CHECK-NEXT:    ror
@@ -173,7 +184,8 @@ entry:
 }
 define i16 @lshr_5(i16 %a) {
 ; CHECK-LABEL: lshr_5:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc3
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    asl __rc3
@@ -195,7 +207,8 @@ entry:
 }
 define i16 @lshr_7(i16 %a) {
 ; CHECK-LABEL: lshr_7:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    rol __rc2
@@ -210,7 +223,8 @@ entry:
 }
 define i16 @lshr_8(i16 %a) {
 ; CHECK-LABEL: lshr_8:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    ldx #0
 ; CHECK-NEXT:    rts
@@ -220,7 +234,8 @@ entry:
 }
 define i16 @lshr_15(i16 %a) {
 ; CHECK-LABEL: lshr_15:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    asl
 ; CHECK-NEXT:    lda #0
@@ -238,7 +253,8 @@ entry:
 
 define i16 @ashr_1(i16 %a) {
 ; CHECK-LABEL: ashr_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -253,7 +269,8 @@ entry:
 }
 define i16 @ashr_2(i16 %a) {
 ; CHECK-LABEL: ashr_2:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -271,7 +288,8 @@ entry:
 }
 define i16 @ashr_4(i16 %a) {
 ; CHECK-LABEL: ashr_4:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -295,27 +313,29 @@ entry:
 }
 define i16 @ashr_5(i16 %a) {
 ; CHECK-LABEL: ashr_5:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
+; CHECK-NEXT:    stx __rc3
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    bpl .LBB18_2
 ; CHECK-NEXT:  ; %bb.1: ; %entry
-; CHECK-NEXT:    ldx #255
+; CHECK-NEXT:    lda #255
 ; CHECK-NEXT:    jmp .LBB18_3
 ; CHECK-NEXT:  .LBB18_2: ; %entry
-; CHECK-NEXT:    ldx #0
+; CHECK-NEXT:    lda #0
 ; CHECK-NEXT:  .LBB18_3: ; %entry
 ; CHECK-NEXT:    asl __rc2
-; CHECK-NEXT:    rol
-; CHECK-NEXT:    stx __rc3
 ; CHECK-NEXT:    rol __rc3
+; CHECK-NEXT:    rol
 ; CHECK-NEXT:    asl __rc2
-; CHECK-NEXT:    rol
 ; CHECK-NEXT:    rol __rc3
+; CHECK-NEXT:    rol
 ; CHECK-NEXT:    asl __rc2
-; CHECK-NEXT:    rol
 ; CHECK-NEXT:    rol __rc3
-; CHECK-NEXT:    ldx __rc3
+; CHECK-NEXT:    rol
+; CHECK-NEXT:    tax
+; CHECK-NEXT:    lda __rc3
 ; CHECK-NEXT:    rts
 entry:
   %0 = ashr i16 %a, 5
@@ -323,7 +343,8 @@ entry:
 }
 define i16 @ashr_7(i16 %a) {
 ; CHECK-LABEL: ashr_7:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    bpl .LBB19_2
@@ -345,7 +366,8 @@ entry:
 }
 define i16 @ashr_8(i16 %a) {
 ; CHECK-LABEL: ashr_8:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    bpl .LBB20_2
 ; CHECK-NEXT:  ; %bb.1: ; %entry
@@ -360,7 +382,8 @@ entry:
 }
 define i16 @ashr_15(i16 %a) {
 ; CHECK-LABEL: ashr_15:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    bpl .LBB21_2
@@ -393,7 +416,8 @@ entry:
 }
 define i32 @ashr_16(i32 %a) {
 ; CHECK-LABEL: ashr_16:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    lda __rc2
 ; CHECK-NEXT:    ldx __rc3
 ; CHECK-NEXT:    bpl .LBB22_2
@@ -413,7 +437,8 @@ entry:
 
 define i16 @rol_1(i16 %a) {
 ; CHECK-LABEL: rol_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -428,7 +453,8 @@ entry:
 }
 define i16 @rol_2(i16 %a) {
 ; CHECK-LABEL: rol_2:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -446,7 +472,8 @@ entry:
 }
 define i16 @rol_4(i16 %a) {
 ; CHECK-LABEL: rol_4:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128
@@ -470,7 +497,8 @@ entry:
 }
 define i16 @rol_5(i16 %a) {
 ; CHECK-LABEL: rol_5:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    stx __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -495,7 +523,8 @@ entry:
 }
 define i16 @rol_7(i16 %a) {
 ; CHECK-LABEL: rol_7:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    stx __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -510,7 +539,8 @@ entry:
 }
 define i16 @rol_8(i16 %a) {
 ; CHECK-LABEL: rol_8:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    tax
 ; CHECK-NEXT:    lda __rc2
@@ -521,7 +551,8 @@ entry:
 }
 define i16 @rol_15(i16 %a) {
 ; CHECK-LABEL: rol_15:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    sta __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -536,7 +567,8 @@ entry:
 
 define i16 @ror_1(i16 %a) {
 ; CHECK-LABEL: ror_1:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    sta __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -550,7 +582,8 @@ entry:
 }
 define i16 @ror_2(i16 %a) {
 ; CHECK-LABEL: ror_2:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    sta __rc3
 ; CHECK-NEXT:    lsr __rc3
@@ -568,7 +601,8 @@ entry:
 }
 define i16 @ror_4(i16 %a) {
 ; CHECK-LABEL: ror_4:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    cmp #128
 ; CHECK-NEXT:    rol __rc2
@@ -591,7 +625,8 @@ entry:
 }
 define i16 @ror_5(i16 %a) {
 ; CHECK-LABEL: ror_5:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    cmp #128
 ; CHECK-NEXT:    rol __rc2
@@ -611,7 +646,8 @@ entry:
 }
 define i16 @ror_7(i16 %a) {
 ; CHECK-LABEL: ror_7:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    cmp #128
 ; CHECK-NEXT:    rol __rc2
@@ -625,7 +661,8 @@ entry:
 }
 define i16 @ror_8(i16 %a) {
 ; CHECK-LABEL: ror_8:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    stx __rc2
 ; CHECK-NEXT:    tax
 ; CHECK-NEXT:    lda __rc2
@@ -636,7 +673,8 @@ entry:
 }
 define i16 @ror_15(i16 %a) {
 ; CHECK-LABEL: ror_15:
-; CHECK:       ; %bb.0: ; %entry
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    sta __rc2
 ; CHECK-NEXT:    txa
 ; CHECK-NEXT:    cpx #128

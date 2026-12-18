@@ -31,9 +31,9 @@ body: |
     %1:gpr = LDAbs 1000
     %2:cc = COPY killed $c
     $a = COPY killed $rc2
-    STAbs killed %1, 2000
-    $c = COPY killed %2
-    $rs1 = COPY killed %0
+    STAbs %1, 2000
+    $c = COPY %2
+    $rs1 = COPY %0
     RTS implicit killed $a, implicit killed $c, implicit killed $rs1
 ...
 
@@ -54,7 +54,7 @@ body: |
     ; CHECK-NEXT: RTS implicit $rc2, implicit $rc3
     %0:gpr = LDAbs 1000
     $rc2 = COPY killed $a
-    STAbs killed %0, 2000
+    STAbs %0, 2000
     RTS implicit killed $rc2, implicit killed $rc3
 ...
 
