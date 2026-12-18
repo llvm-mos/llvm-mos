@@ -16,16 +16,23 @@
 
 #include "MOSShiftRotateChain.h"
 
-#include "MCTargetDesc/MOSMCTargetDesc.h"
 #include "MOS.h"
 #include "llvm/ADT/IndexedMap.h"
+#include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/GlobalISel/MachineIRBuilder.h"
 #include "llvm/CodeGen/GlobalISel/Utils.h"
 #include "llvm/CodeGen/MachineDominators.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
+#include "llvm/CodeGen/Register.h"
 #include "llvm/CodeGen/TargetInstrInfo.h"
+#include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include "llvm/Pass.h"
+#include "llvm/Support/Debug.h"
+#include <optional>
+#include <utility>
 
 #define DEBUG_TYPE "mos-shift-rotate-chain"
 
@@ -42,149 +49,126 @@ public:
   }
 
   void getAnalysisUsage(AnalysisUsage &AU) const override {
-    MachineFunctionPass::getAnalysisUsage(AU);
+    AU.setPreservesCFG();
     AU.addRequired<MachineDominatorTreeWrapperPass>();
-    AU.addPreserved<MachineDominatorTreeWrapperPass>();
+    MachineFunctionPass::getAnalysisUsage(AU);
   }
 
   MachineFunctionProperties getRequiredProperties() const override {
-    return MachineFunctionProperties().set(
-        MachineFunctionProperties::Property::IsSSA);
+    return MachineFunctionProperties().setIsSSA();
   }
 
   bool runOnMachineFunction(MachineFunction &MF) override;
-
-private:
-  // Move PrevMI and the values it depends on up the dominance tree until it
-  // dominates MI, all the way up to base.
-  void ensureDominates(const MachineInstr &Base, MachineInstr &PrevMI,
-                       MachineInstr &MI) const;
 };
+} // namespace
+
+// Move PrevMI and the values it depends on up the dominance tree until it
+// dominates MI, all the way up to base.
+static void ensureDominates(MachineDominatorTree &MDT, Register Base,
+                            MachineInstr &PrevMI, MachineInstr &MI) {
+  if (MDT.dominates(&PrevMI, &MI))
+    return;
+
+  MachineBasicBlock *MBB =
+      MDT.findNearestCommonDominator(PrevMI.getParent(), MI.getParent());
+  MachineBasicBlock::iterator InsertPt =
+      MBB == MI.getParent() ? MI.getIterator() : MBB->getFirstTerminator();
+  if (MBB != PrevMI.getParent())
+    PrevMI.setDebugLoc(DebugLoc::getDropped());
+  MBB->splice(InsertPt, PrevMI.getParent(), PrevMI.getIterator());
+
+  const MachineRegisterInfo &MRI = PrevMI.getMF()->getRegInfo();
+  MachineInstr &AmountMI = *MRI.getUniqueVRegDef(PrevMI.getOperand(2).getReg());
+  if (!MDT.dominates(&AmountMI, &PrevMI))
+    MBB->splice(PrevMI.getIterator(), AmountMI.getParent(),
+                AmountMI.getIterator());
+
+  Register ImmBase = PrevMI.getOperand(1).getReg();
+  if (ImmBase != Base)
+    ensureDominates(MDT, Base, *MRI.getUniqueVRegDef(ImmBase), PrevMI);
+}
 
 bool MOSShiftRotateChain::runOnMachineFunction(MachineFunction &MF) {
   struct ChainEntry {
-    Register R;
-    unsigned Opcode;
+    MachineInstr *MI;
     unsigned Amount;
   };
-  typedef SmallVector<ChainEntry> Chain;
+  using Chain = SmallVector<ChainEntry>;
   IndexedMap<Chain, VirtReg2IndexFunctor> Chains;
 
   LLVM_DEBUG(dbgs() << "\n\nChaining shifts and rotates in: " << MF.getName()
                     << "\n\n");
 
   const MachineRegisterInfo &MRI = MF.getRegInfo();
+  MachineDominatorTree &MDT =
+      getAnalysis<MachineDominatorTreeWrapperPass>().getDomTree();
 
   Chains.resize(MRI.getNumVirtRegs());
   for (unsigned I = 0, E = MRI.getNumVirtRegs(); I != E; ++I) {
-    Register R = Register::index2VirtReg(I);
-    MachineInstr *MI = MRI.getUniqueVRegDef(R);
-    if (!MI)
+    MachineInstr *MI = MRI.getUniqueVRegDef(Register::index2VirtReg(I));
+    if (!MI || !MDT.isReachableFromEntry(MI->getParent()))
       continue;
 
-    unsigned Opcode = MI->getOpcode();
-    switch (Opcode) {
-    case MOS::G_SHL:
-    case MOS::G_ASHR:
-    case MOS::G_LSHR:
-    case MOS::G_ROTL:
-    case MOS::G_ROTR:
+    switch (MI->getOpcode()) {
+    case TargetOpcode::G_SHL:
+    case TargetOpcode::G_ASHR:
+    case TargetOpcode::G_LSHR:
+    case TargetOpcode::G_ROTL:
+    case TargetOpcode::G_ROTR:
       break;
     default:
       continue;
     }
 
-    Register LHS = MI->getOperand(1).getReg();
-    Register RHS = MI->getOperand(2).getReg();
-    auto RHSConst = getIConstantVRegValWithLookThrough(RHS, MRI);
-    if (!RHSConst)
+    std::optional<APInt> Amount =
+        getIConstantVRegVal(MI->getOperand(2).getReg(), MRI);
+    if (!Amount)
       continue;
-    unsigned RHSValue = RHSConst->Value.getZExtValue();
-    Chains[LHS].push_back({R, Opcode, RHSValue});
-  }
-
-  for (unsigned I = 0, E = MRI.getNumVirtRegs(); I != E; ++I) {
-    Register R = Register::index2VirtReg(I);
-
-    llvm::sort(Chains[R], [](const ChainEntry &L, const ChainEntry &R) {
-      if (L.Opcode < R.Opcode)
-        return true;
-      if (L.Opcode > R.Opcode)
-        return false;
-      return L.Amount < R.Amount;
-    });
-
-    LLVM_DEBUG({
-      if (!Chains[R].empty()) {
-        const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
-        dbgs() << "Creating chain for " << printReg(R) << ":\n";
-        for (const ChainEntry &C : Chains[R]) {
-          dbgs() << printReg(C.R) << " := " << TII.getName(C.Opcode) << ' '
-                 << C.Amount << '\n';
-        }
-        dbgs() << '\n';
-      }
-    });
+    Chains[MI->getOperand(1).getReg()].push_back(
+        {MI, unsigned(Amount->getZExtValue())});
   }
 
   bool Changed = false;
   for (unsigned I = 0, E = MRI.getNumVirtRegs(); I != E; ++I) {
-    Register R = Register::index2VirtReg(I);
-    if (Chains[R].empty())
+    Register Base = Register::index2VirtReg(I);
+    Chain &C = Chains[Base];
+    if (C.empty())
       continue;
 
-    for (unsigned I = 0, E = Chains[R].size(); I != E; ++I) {
-      ChainEntry &C = Chains[R][I];
-      if (!I || C.Opcode != Chains[R][I - 1].Opcode)
+    llvm::sort(C, [](const ChainEntry &A, const ChainEntry &B) {
+      return std::pair(A.MI->getOpcode(), A.Amount) <
+             std::pair(B.MI->getOpcode(), B.Amount);
+    });
+
+    LLVM_DEBUG({
+      const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+      dbgs() << "Creating chain for " << printReg(Base) << ":\n";
+      for (const ChainEntry &Entry : C)
+        dbgs() << printReg(Entry.MI->getOperand(0).getReg())
+               << " := " << TII.getName(Entry.MI->getOpcode()) << ' '
+               << Entry.Amount << '\n';
+      dbgs() << '\n';
+    });
+
+    for (unsigned J = 1, JE = C.size(); J != JE; ++J) {
+      MachineInstr &PrevMI = *C[J - 1].MI;
+      MachineInstr &MI = *C[J].MI;
+      if (MI.getOpcode() != PrevMI.getOpcode())
         continue;
-      ChainEntry &Prev = Chains[R][I - 1];
 
-      MachineInstr &MI = *MRI.getUniqueVRegDef(C.R);
-      MachineInstr &PrevMI = *MRI.getUniqueVRegDef(Prev.R);
-
-      ensureDominates(*MRI.getUniqueVRegDef(R), PrevMI, MI);
+      ensureDominates(MDT, Base, PrevMI, MI);
 
       Changed = true;
       MI.getOperand(1).setReg(PrevMI.getOperand(0).getReg());
       MachineIRBuilder B(MI);
       MI.getOperand(2).setReg(
-          B.buildConstant(MRI.getType(C.R), C.Amount - Prev.Amount).getReg(0));
+          B.buildConstant(MRI.getType(MI.getOperand(0).getReg()),
+                          C[J].Amount - C[J - 1].Amount)
+              .getReg(0));
     }
   }
   return Changed;
 }
-
-void MOSShiftRotateChain::ensureDominates(const MachineInstr &Base,
-                                          MachineInstr &PrevMI,
-                                          MachineInstr &MI) const {
-  auto &MDT = getAnalysis<MachineDominatorTreeWrapperPass>().getDomTree();
-  if (MDT.dominates(&PrevMI, &MI))
-    return;
-
-  const auto &MRI = PrevMI.getParent()->getParent()->getRegInfo();
-
-  MachineBasicBlock *MBB;
-  MachineBasicBlock::iterator InsertPt;
-  if (MDT.dominates(&MI, &PrevMI)) {
-    MBB = MI.getParent();
-    InsertPt = MI;
-  } else {
-    MBB = MDT.findNearestCommonDominator(PrevMI.getParent(), MI.getParent());
-    InsertPt = MBB->getFirstTerminator();
-  }
-
-  MBB->insert(InsertPt, PrevMI.removeFromParent());
-  PrevMI.setDebugLoc(MBB->findDebugLoc(InsertPt));
-  MachineInstr &AmountMI = *MRI.getUniqueVRegDef(PrevMI.getOperand(2).getReg());
-  if (!MDT.dominates(&AmountMI, &PrevMI))
-    MBB->insert(PrevMI, AmountMI.removeFromParent());
-
-  MachineInstr &ImmBase = *MRI.getUniqueVRegDef(PrevMI.getOperand(1).getReg());
-  if (&ImmBase != &Base)
-    ensureDominates(Base, ImmBase, PrevMI);
-}
-
-} // namespace
 
 char MOSShiftRotateChain::ID = 0;
 
