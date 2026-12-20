@@ -13,3 +13,16 @@
 ; CHECK:      04 00 nop $0
 ; CHECK-NEXT: R_MOS_ADDR8 zsym
   nop zsym
+
+; CHECK:      1c 00 00 nop $0,x
+; CHECK-NEXT: R_MOS_ADDR16 sym
+  nop sym,x
+; CHECK:      af 00 00 lax $0
+; CHECK-NEXT: R_MOS_ADDR16 sym
+  lax sym
+; CHECK:      bf 00 00 lax $0,y
+; CHECK-NEXT: R_MOS_ADDR16 sym
+  lax sym,y
+; CHECK:      8f 00 00 sax $0
+; CHECK-NEXT: R_MOS_ADDR16 sym
+  sax sym

@@ -87,6 +87,8 @@ def : ZPIRE< INC_ZeroPageX, INC_AbsoluteX >;
 def : ZPIRE< ISC_ZeroPage, ISC_Absolute >;
 def : ZPIRE< ISC_ZeroPageX, ISC_AbsoluteX >;
 
+def : ZPIRE< LAX_ZeroPage, LAX_Absolute >;
+def : ZPIRE< LAX_ZeroPageY, LAX_AbsoluteY >;
 def : ZPIRE< LDA_ZeroPage, LDA_Absolute >;
 def : ZBIRE< LDA_Absolute, LDA_AbsoluteLong >;
 def : ZPIRE< LDA_ZeroPageX, LDA_AbsoluteX >;
@@ -101,6 +103,7 @@ def : ZPIRE< LDY_ZeroPageX, LDY_AbsoluteX >;
 def : ZPIRE< LSR_ZeroPage, LSR_Absolute >;
 def : ZPIRE< LSR_ZeroPageX, LSR_AbsoluteX >;
 def : ZPIRE< NOP_ZeroPage, NOP_Absolute >;
+def : ZPIRE< NOP_ZeroPageX, NOP_AbsoluteX >;
 
 def : ZPIRE< ORA_ZeroPage, ORA_Absolute >;
 def : ZBIRE< ORA_Absolute, ORA_AbsoluteLong >;
@@ -119,6 +122,7 @@ def : ZPIRE< ROR_ZeroPageX, ROR_AbsoluteX >;
 def : ZPIRE< RRA_ZeroPage, RRA_Absolute >;
 def : ZPIRE< RRA_ZeroPageX, RRA_AbsoluteX >;
 
+def : ZPIRE< SAX_ZeroPage, SAX_Absolute >;
 def : ZPIRE< SBC_ZeroPage, SBC_Absolute >;
 def : ZBIRE< SBC_Absolute, SBC_AbsoluteLong >;
 def : ZPIRE< SBC_ZeroPageX, SBC_AbsoluteX >;
