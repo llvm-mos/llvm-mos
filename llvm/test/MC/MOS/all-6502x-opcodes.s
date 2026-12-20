@@ -3,6 +3,7 @@
 	slo ($ea, x)                ; CHECK: encoding: [0x03,0xea]
 	nop $ea                     ; CHECK: encoding: [0x04,0xea]
 	slo $ea                     ; CHECK: encoding: [0x07,0xea]
+	nop $eaea                   ; CHECK: encoding: [0x0c,0xea,0xea]
 	slo $eaea                   ; CHECK: encoding: [0x0f,0xea,0xea]
 	slo ($ea), y                ; CHECK: encoding: [0x13,0xea]
 	nop $ea, x                  ; CHECK: encoding: [0x14,0xea]

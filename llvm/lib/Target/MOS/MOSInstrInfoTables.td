@@ -100,6 +100,7 @@ def : ZPIRE< LDY_ZeroPageX, LDY_AbsoluteX >;
 
 def : ZPIRE< LSR_ZeroPage, LSR_Absolute >;
 def : ZPIRE< LSR_ZeroPageX, LSR_AbsoluteX >;
+def : ZPIRE< NOP_ZeroPage, NOP_Absolute >;
 
 def : ZPIRE< ORA_ZeroPage, ORA_Absolute >;
 def : ZBIRE< ORA_Absolute, ORA_AbsoluteLong >;
