@@ -384,7 +384,11 @@ DecodeStatus MOSDisassembler::getInstruction(MCInst &Instr, uint64_t &Size,
       }
     }
     if (Result == MCDisassembler::Fail) {
-      if (STI.getFeatureBits()[MOS::Feature6502X]) {
+      // The 65DTV02 has a subset of the 6502X instructions, which share the
+      // 6502x decoder table. Each entry checks its own predicate, so the
+      // 6502X-only ones still fail to decode on the 65DTV02.
+      if (STI.getFeatureBits()[MOS::Feature6502X] ||
+          STI.getFeatureBits()[MOS::Feature65DTV02]) {
         Result = maybeDecodeInstruction(getDecoderTable6502X(InsnSize), Instr,
                                         Insn, Address, this, STI);
       }

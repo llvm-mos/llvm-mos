@@ -1,0 +1,156 @@
+# The 65DTV02 has a subset of the 6502X instructions (Has6502XOrDTV), which
+# live in the 6502x decoder table. Check that the 65DTV02 decodes them, and
+# still rejects the 6502X-only ones.
+
+# RUN: llvm-mc -triple=mos -mcpu=mos65dtv02 --disassemble --print-imm-hex %s 2>%t.err | FileCheck %s
+# RUN: FileCheck %s --check-prefix=INVALID --implicit-check-not=warning: < %t.err
+# RUN: llvm-mc -triple=mos -mcpu=mos6502x --disassemble --print-imm-hex %s 2>/dev/null | FileCheck %s --check-prefix=X6502
+
+# 6502X instructions the 65DTV02 also has.
+# CHECK: slo ($12,x)
+0x03 0x12
+# CHECK: slo $12
+0x07 0x12
+# CHECK: slo $1234
+0x0f 0x34 0x12
+# CHECK: slo ($12),y
+0x13 0x12
+# CHECK: slo $12,x
+0x17 0x12
+# CHECK: slo $1234,y
+0x1b 0x34 0x12
+# CHECK: slo $1234,x
+0x1f 0x34 0x12
+# CHECK: rla ($12,x)
+0x23 0x12
+# CHECK: rla $12
+0x27 0x12
+# CHECK: rla $1234
+0x2f 0x34 0x12
+# CHECK: rla ($12),y
+0x33 0x12
+# CHECK: rla $12,x
+0x37 0x12
+# CHECK: rla $1234,y
+0x3b 0x34 0x12
+# CHECK: rla $1234,x
+0x3f 0x34 0x12
+# CHECK: sre ($12,x)
+0x43 0x12
+# CHECK: sre $12
+0x47 0x12
+# CHECK: sre $1234
+0x4f 0x34 0x12
+# CHECK: sre ($12),y
+0x53 0x12
+# CHECK: sre $12,x
+0x57 0x12
+# CHECK: sre $1234,y
+0x5b 0x34 0x12
+# CHECK: sre $1234,x
+0x5f 0x34 0x12
+# CHECK: rra ($12,x)
+0x63 0x12
+# CHECK: rra $12
+0x67 0x12
+# CHECK: rra $1234
+0x6f 0x34 0x12
+# CHECK: rra ($12),y
+0x73 0x12
+# CHECK: rra $12,x
+0x77 0x12
+# CHECK: rra $1234,y
+0x7b 0x34 0x12
+# CHECK: rra $1234,x
+0x7f 0x34 0x12
+# CHECK: dcp ($12,x)
+0xc3 0x12
+# CHECK: dcp $12
+0xc7 0x12
+# CHECK: dcp $1234
+0xcf 0x34 0x12
+# CHECK: dcp ($12),y
+0xd3 0x12
+# CHECK: dcp $12,x
+0xd7 0x12
+# CHECK: dcp $1234,y
+0xdb 0x34 0x12
+# CHECK: dcp $1234,x
+0xdf 0x34 0x12
+# CHECK: isc ($12,x)
+0xe3 0x12
+# CHECK: isc $12
+0xe7 0x12
+# CHECK: isc $1234
+0xef 0x34 0x12
+# CHECK: isc ($12),y
+0xf3 0x12
+# CHECK: isc $12,x
+0xf7 0x12
+# CHECK: isc $1234,y
+0xfb 0x34 0x12
+# CHECK: isc $1234,x
+0xff 0x34 0x12
+# CHECK: sax ($12,x)
+0x83 0x12
+# CHECK: sax $12
+0x87 0x12
+# CHECK: sax $1234
+0x8f 0x34 0x12
+# CHECK: sax $12,y
+0x97 0x12
+# CHECK: lax ($12,x)
+0xa3 0x12
+# CHECK: lax $12
+0xa7 0x12
+# CHECK: lax $1234
+0xaf 0x34 0x12
+# CHECK: lax ($12),y
+0xb3 0x12
+# CHECK: lax $12,y
+0xb7 0x12
+# CHECK: lax $1234,y
+0xbf 0x34 0x12
+# CHECK: alr #$12
+0x4b 0x12
+# CHECK: arr #$12
+0x6b 0x12
+# CHECK: ane #$12
+0x8b 0x12
+# CHECK: lax #$12
+0xab 0x12
+
+# 65DTV02-only instructions.
+# CHECK: bra $2
+0x12 0x02
+# CHECK: sac #$12
+0x32 0x12
+# CHECK: sir #$12
+0x42 0x12
+
+# 6502X-only instructions: invalid on the 65DTV02, valid on the 6502X.
+# CHECK-NOT: {{anc|sbx|las|sha|shx|shy|tas}}
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: anc #$ea
+0x2b 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: sbx #$ea
+0xcb 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: las $eaea,y
+0xbb 0xea 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: sha ($ea),y
+0x93 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: sha $eaea,y
+0x9f 0xea 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: shx $eaea,y
+0x9e 0xea 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: shy $eaea,x
+0x9c 0xea 0xea
+# INVALID: [[@LINE+2]]:1: warning: invalid instruction encoding
+# X6502: tas $eaea,y
+0x9b 0xea 0xea
