@@ -66,6 +66,12 @@ struct MOSSPC700Entry {
 
 #include "MOSGenSearchableTables.inc"
 } // namespace MOS
+} // namespace llvm
+
+#define GET_AVAILABLE_OPCODE_CHECKER
+#include "MOSGenInstrInfo.inc"
+
+namespace llvm {
 
 static cl::opt<bool> ForcePCRelReloc(
     "mos-force-pcrel-reloc",
@@ -289,15 +295,24 @@ unsigned MOSAsmBackend::relaxInstructionTo(unsigned Opcode,
     return 0;
   }
 
+  // The relaxation tables list every wider form an instruction has on any
+  // CPU, so only relax to an opcode the current CPU actually has. Otherwise,
+  // e.g., `sty sym,x` (STY zp,X, on every 6502) would relax to STY abs,X,
+  // which only the 65CE02 family has; elsewhere its opcode byte decodes as
+  // an invalid or a different instruction. Left unrelaxed, the instruction
+  // keeps its 8-bit fixup, and the linker reports it if the symbol does not
+  // land in the zero page.
+  const FeatureBitset &Features = STI.getFeatureBits();
+
   // Attempt zero page/bank relaxation.
   const auto *ZPIRE = MOS::getZeroPageInstructionRelaxationEntry(Opcode);
   if (ZPIRE)
-    return ZPIRE->To;
+    return MOS_MC::isOpcodeAvailable(ZPIRE->To, Features) ? ZPIRE->To : 0;
 
   if (STI.hasFeature(MOS::FeatureW65816)) {
     // Attempt zero-bank relaxation on 65816.
     const auto *ZBIRE = MOS::getZeroBankInstructionRelaxationEntry(Opcode);
-    if (ZBIRE) {
+    if (ZBIRE && MOS_MC::isOpcodeAvailable(ZBIRE->To, Features)) {
       BankRelax = true;
       return ZBIRE->To;
     }
