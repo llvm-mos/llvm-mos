@@ -283,7 +283,7 @@ def SHY_AbsoluteX : Inst24<"shy", OpcodeC0<0b100, 0b111>, AbsoluteX>;
 
 def TAS_AbsoluteY : Inst24<"tas", OpcodeC3<0b100, 0b110>, AbsoluteY>;
 
-def NOP_Immediate: Inst16<"nop", OpcodeC2<0b000, 0b110>, Immediate>;
+def NOP_Immediate: Inst16<"nop", OpcodeC0<0b100, 0b000>, Immediate>;
 def NOP_ZeroPage: Inst16<"nop", OpcodeC0<0b000, 0b001>, ZeroPage>;
 def NOP_ZeroPageX: Inst16<"nop", OpcodeC0<0b000, 0b101>, ZeroPageX>;
 def NOP_AbsoluteX: Inst24<"nop", OpcodeC0<0b000, 0b111>, AbsoluteX>;
