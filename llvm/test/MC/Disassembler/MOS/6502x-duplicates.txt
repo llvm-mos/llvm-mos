@@ -1,0 +1,58 @@
+# Duplicate NMOS 6502 opcodes decode on the 6502X as the instruction they
+# duplicate, and re-encode to their own opcode. They are invalid elsewhere.
+
+# RUN: llvm-mc -triple=mos -mcpu=mos6502x --disassemble -show-encoding --print-imm-hex %s 2>&1 | FileCheck %s --implicit-check-not=warning:
+# RUN: llvm-mc -triple=mos -mcpu=mos6502 --disassemble --print-imm-hex %s 2>/dev/null | FileCheck %s --check-prefix=NMOS6502
+
+# On a plain 6502 the duplicates are invalid. Their operand bytes then decode
+# on their own, if at all, but never as a NOP with an operand, ANC or SBC.
+# NMOS6502-NOT: {{nop[[:space:]]+[#$]|anc|sbc}}
+
+# CHECK: nop ; encoding: [0x1a]
+0x1a
+# CHECK: nop ; encoding: [0x3a]
+0x3a
+# CHECK: nop ; encoding: [0x5a]
+0x5a
+# CHECK: nop ; encoding: [0x7a]
+0x7a
+# CHECK: nop ; encoding: [0xda]
+0xda
+# CHECK: nop ; encoding: [0xfa]
+0xfa
+# CHECK: nop #$ea ; encoding: [0x82,0xea]
+0x82 0xea
+# CHECK: nop #$ea ; encoding: [0x89,0xea]
+0x89 0xea
+# CHECK: nop #$ea ; encoding: [0xc2,0xea]
+0xc2 0xea
+# CHECK: nop #$ea ; encoding: [0xe2,0xea]
+0xe2 0xea
+# CHECK: nop $ea ; encoding: [0x44,0xea]
+0x44 0xea
+# CHECK: nop $ea ; encoding: [0x64,0xea]
+0x64 0xea
+# CHECK: nop $ea,x ; encoding: [0x34,0xea]
+0x34 0xea
+# CHECK: nop $ea,x ; encoding: [0x54,0xea]
+0x54 0xea
+# CHECK: nop $ea,x ; encoding: [0x74,0xea]
+0x74 0xea
+# CHECK: nop $ea,x ; encoding: [0xd4,0xea]
+0xd4 0xea
+# CHECK: nop $ea,x ; encoding: [0xf4,0xea]
+0xf4 0xea
+# CHECK: nop $abcd,x ; encoding: [0x3c,0xcd,0xab]
+0x3c 0xcd 0xab
+# CHECK: nop $abcd,x ; encoding: [0x5c,0xcd,0xab]
+0x5c 0xcd 0xab
+# CHECK: nop $abcd,x ; encoding: [0x7c,0xcd,0xab]
+0x7c 0xcd 0xab
+# CHECK: nop $abcd,x ; encoding: [0xdc,0xcd,0xab]
+0xdc 0xcd 0xab
+# CHECK: nop $abcd,x ; encoding: [0xfc,0xcd,0xab]
+0xfc 0xcd 0xab
+# CHECK: anc #$ea ; encoding: [0x0b,0xea]
+0x0b 0xea
+# CHECK: sbc #$ea ; encoding: [0xeb,0xea]
+0xeb 0xea

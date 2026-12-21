@@ -1,0 +1,19 @@
+# The 6502X multi-byte NOPs. The immediate form is $80; $1A is a one-byte
+# (implied) NOP on the NMOS 6502, so its next byte is the next instruction.
+
+# RUN: llvm-mc -triple=mos -mcpu=mos6502x --disassemble --print-imm-hex %s 2>/dev/null | FileCheck %s
+
+# CHECK: nop #$ea
+0x80 0xea
+# CHECK: nop $ea
+0x04 0xea
+# CHECK: nop $eaea
+0x0c 0xea 0xea
+# CHECK: nop $ea,x
+0x14 0xea
+# CHECK: nop $eaea,x
+0x1c 0xea 0xea
+
+# CHECK-NOT: nop #$60
+# CHECK: rts
+0x1a 0x60
