@@ -1473,6 +1473,28 @@ static bool isRealSpill(const MachineInstr &Def, Register Reg) {
   });
 }
 
+/// If the defs of \p Reg among \p Ops (an instruction or bundle, as collected
+/// by AnalyzeVirtRegInBundle) are all subregister defs that together leave
+/// some lanes of \p Reg undefined, return the lanes they define. Otherwise
+/// return no lanes.
+static LaneBitmask
+getPartialDefLanes(ArrayRef<std::pair<MachineInstr *, unsigned>> Ops,
+                   Register Reg, const MachineRegisterInfo &MRI,
+                   const TargetRegisterInfo &TRI) {
+  LaneBitmask Defined = LaneBitmask::getNone();
+  for (const auto &[MI, OpNo] : Ops) {
+    const MachineOperand &MO = MI->getOperand(OpNo);
+    if (!MO.isDef())
+      continue;
+    if (!MO.getSubReg())
+      return LaneBitmask::getNone();
+    Defined |= TRI.getSubRegIndexLaneMask(MO.getSubReg());
+  }
+  if (Defined == MRI.getMaxLaneMaskForVReg(Reg))
+    return LaneBitmask::getNone();
+  return Defined;
+}
+
 /// insertSpill - Insert a spill of NewVReg after MI.
 void InlineSpiller::insertSpill(Register NewVReg,
                                 MachineBasicBlock::iterator MI) {
@@ -1552,6 +1574,9 @@ void InlineSpiller::spillAroundUses(Register Reg) {
 
     // Check for a sibling copy.
     Register SibReg = isCopyOfBundle(MI, Reg, TII);
+    // Set for a partial sibling copy that must not clobber the slot; see
+    // below.
+    bool ReadModifyWrite = false;
     if (SibReg && isSibling(SibReg)) {
       // This may actually be a copy between snippets.
       if (isRegToSpill(SibReg)) {
@@ -1566,6 +1591,40 @@ void InlineSpiller::spillAroundUses(Register Reg) {
           DeadDefs.push_back(&MI);
           continue;
         }
+
+        // SplitKit copies only the lanes live in the register being split
+        // ("undef %Reg.sub = COPY %Sib.sub"). Spilling Reg after such a copy
+        // also stores its undefined lanes into the stack slot shared by all
+        // descendants of Original. If those lanes are live in Original, a
+        // later reload of a sibling reads them back, and they are in no
+        // register here, so the slot already holds them: they must not be
+        // overwritten. Reload the slot first, so the spill below writes the
+        // slot's own contents back in those lanes.
+        //
+        // This is done only with spill hoisting disabled, the path MOS uses
+        // (its clang driver passes -disable-spill-hoist) and where the
+        // miscompile in llvm-mos issue #636 reaches the output. With spill
+        // hoisting enabled, hoistAllSpills merges and re-places the spills of
+        // each value afterwards; that path, and other targets' output, is
+        // unchanged.
+        LaneBitmask Defined = DisableHoisting && !RI.Reads
+                                  ? getPartialDefLanes(Ops, Reg, MRI, TRI)
+                                  : LaneBitmask::getNone();
+        if (Defined.any()) {
+          SlotIndex CopyIdx = LIS.getInstructionIndex(MI);
+          LiveInterval &OrigLI = LIS.getInterval(Original);
+          if (OrigLI.hasSubRanges() &&
+              any_of(OrigLI.subranges(), [&](const LiveInterval::SubRange &S) {
+                return (S.LaneMask & ~Defined).any() && S.liveAt(CopyIdx);
+              })) {
+            // The reload reads the slot here: keep it live over the original
+            // value, as hoistSpillInsideBB does.
+            if (VNInfo *OrigVNI = OrigLI.getVNInfoAt(CopyIdx))
+              StackInt->MergeValueInAsValue(OrigLI, OrigVNI,
+                                            StackInt->getValNumInfo(0));
+            ReadModifyWrite = true;
+          }
+        }
       } else {
         // This is a reload for a sib-reg copy. Drop spills downstream.
         LiveInterval &SibLI = LIS.getInterval(SibReg);
@@ -1575,14 +1634,14 @@ void InlineSpiller::spillAroundUses(Register Reg) {
     }
 
     // Attempt to fold memory ops.
-    if (foldMemoryOperand(Ops))
+    if (!ReadModifyWrite && foldMemoryOperand(Ops))
       continue;
 
     // Create a new virtual register for spill/fill.
     // FIXME: Infer regclass from instruction alone.
     Register NewVReg = Edit->createFrom(Reg);
 
-    if (RI.Reads)
+    if (RI.Reads || ReadModifyWrite)
       insertReload(NewVReg, Idx, &MI);
 
     // Rewrite instruction operands.
@@ -1590,6 +1649,10 @@ void InlineSpiller::spillAroundUses(Register Reg) {
     for (const auto &OpPair : Ops) {
       MachineOperand &MO = OpPair.first->getOperand(OpPair.second);
       MO.setReg(NewVReg);
+      // The copy now updates the reloaded value instead of defining only
+      // some lanes of an undefined one.
+      if (ReadModifyWrite && MO.isDef())
+        MO.setIsUndef(false);
       if (MO.isDef() && !MO.isDead())
         hasLiveDef = true;
     }
