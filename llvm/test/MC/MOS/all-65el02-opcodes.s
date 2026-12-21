@@ -1,4 +1,9 @@
 ; RUN: llvm-mc -assemble --print-imm-hex --show-encoding -triple mos -motorola-integers --mcpu=mos65el02 < %s | FileCheck %s
+; Round trip: every instruction in this file must also disassemble for the same
+; CPU. An <unknown> means the disassembler can't reach this CPU's decoder table.
+; RUN: llvm-mc -triple mos -motorola-integers --mcpu=mos65el02 -filetype=obj -o %t.o %s
+; RUN: llvm-objdump -d --mcpu=mos65el02 %t.o | FileCheck %s --check-prefix=DISASM --implicit-check-not='<unknown>'
+; DISASM: Disassembly of section .text:
 
  	ora	$ea,s                   ; CHECK: encoding: [0x03,0xea]
  	ora	($ea,s),y               ; CHECK: encoding: [0x13,0xea]

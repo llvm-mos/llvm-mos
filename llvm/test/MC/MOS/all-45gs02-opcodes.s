@@ -1,4 +1,9 @@
 ; RUN: llvm-mc -assemble --print-imm-hex --show-encoding -triple mos -motorola-integers --mcpu=mos45gs02 < %s | FileCheck %s
+; Round trip: every instruction in this file must also disassemble for the same
+; CPU. An <unknown> means the disassembler can't reach this CPU's decoder table.
+; RUN: llvm-mc -triple mos -motorola-integers --mcpu=mos45gs02 -filetype=obj -o %t.o %s
+; RUN: llvm-objdump -d --mcpu=mos45gs02 %t.o | FileCheck %s --check-prefix=DISASM --implicit-check-not='<unknown>'
+; DISASM: Disassembly of section .text:
 	adc [$ab], z				; CHECK: encoding: [0xea,0x72,0xab]
 
 	adcq ($ab)					; CHECK: encoding: [0x42,0x42,0x72,0xab]
