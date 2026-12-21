@@ -116,6 +116,8 @@ std::optional<const uint8_t *> getDecoderTable(size_t Size) {
 
 std::optional<const uint8_t *> getDecoderTable6502X(size_t Size) {
   switch (Size) {
+  case 1:
+    return DecoderTable6502x8;
   case 2:
     return DecoderTable6502x16;
   case 3:

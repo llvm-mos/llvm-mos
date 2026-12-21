@@ -293,6 +293,46 @@ def NOP_AbsoluteX: Inst24<"nop", OpcodeC0<0b000, 0b111>, AbsoluteX>;
 
 } // Predicates = [Has6502X]
 
+/// Duplicate NMOS 6502 opcodes. Each has the same operands and effect as the
+/// canonical opcode in its comment. The assembler emits only the canonical
+/// encoding: no asm parser variant is named "disassemble-only", so the asm
+/// matcher skips these. The disassembler still decodes them, so that code
+/// using a duplicate disassembles as the instruction it is.
+let Predicates = [Has6502X], DecoderNamespace = "6502x",
+    AsmVariantName = "disassemble-only" in {
+
+def NOP_Implied_1A : Inst8<"nop", Opcode<0x1A>>; // $EA
+def NOP_Implied_3A : Inst8<"nop", Opcode<0x3A>>; // $EA
+def NOP_Implied_5A : Inst8<"nop", Opcode<0x5A>>; // $EA
+def NOP_Implied_7A : Inst8<"nop", Opcode<0x7A>>; // $EA
+def NOP_Implied_DA : Inst8<"nop", Opcode<0xDA>>; // $EA
+def NOP_Implied_FA : Inst8<"nop", Opcode<0xFA>>; // $EA
+
+def NOP_Immediate_82 : Inst16<"nop", Opcode<0x82>, Immediate>; // $80
+def NOP_Immediate_89 : Inst16<"nop", Opcode<0x89>, Immediate>; // $80
+def NOP_Immediate_C2 : Inst16<"nop", Opcode<0xC2>, Immediate>; // $80
+def NOP_Immediate_E2 : Inst16<"nop", Opcode<0xE2>, Immediate>; // $80
+
+def NOP_ZeroPage_44 : Inst16<"nop", Opcode<0x44>, ZeroPage>; // $04
+def NOP_ZeroPage_64 : Inst16<"nop", Opcode<0x64>, ZeroPage>; // $04
+
+def NOP_ZeroPageX_34 : Inst16<"nop", Opcode<0x34>, ZeroPageX>; // $14
+def NOP_ZeroPageX_54 : Inst16<"nop", Opcode<0x54>, ZeroPageX>; // $14
+def NOP_ZeroPageX_74 : Inst16<"nop", Opcode<0x74>, ZeroPageX>; // $14
+def NOP_ZeroPageX_D4 : Inst16<"nop", Opcode<0xD4>, ZeroPageX>; // $14
+def NOP_ZeroPageX_F4 : Inst16<"nop", Opcode<0xF4>, ZeroPageX>; // $14
+
+def NOP_AbsoluteX_3C : Inst24<"nop", Opcode<0x3C>, AbsoluteX>; // $1C
+def NOP_AbsoluteX_5C : Inst24<"nop", Opcode<0x5C>, AbsoluteX>; // $1C
+def NOP_AbsoluteX_7C : Inst24<"nop", Opcode<0x7C>, AbsoluteX>; // $1C
+def NOP_AbsoluteX_DC : Inst24<"nop", Opcode<0xDC>, AbsoluteX>; // $1C
+def NOP_AbsoluteX_FC : Inst24<"nop", Opcode<0xFC>, AbsoluteX>; // $1C
+
+def ANC_Immediate_0B : Inst16<"anc", Opcode<0x0B>, Immediate>; // $2B
+def SBC_Immediate_EB : Inst16<"sbc", Opcode<0xEB>, Immediate>; // $E9
+
+} // Duplicate NMOS 6502 opcodes
+
 let Predicates = [Has65DTV02] in {
 
 let DecoderNamespace = "65dtv02" in {
