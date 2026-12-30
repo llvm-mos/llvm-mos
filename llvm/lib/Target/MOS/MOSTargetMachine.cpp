@@ -54,6 +54,7 @@
 #include "MOSStaticStackAlloc.h"
 #include "MOSTargetObjectFile.h"
 #include "MOSTargetTransformInfo.h"
+#include "MOSTemporaryPushCFI.h"
 #include "MOSZeroPageAlloc.h"
 
 using namespace llvm;
@@ -83,6 +84,7 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeMOSTarget() {
   initializeMOSRegAllocPass(PR);
   initializeMOSShiftRotateChainPass(PR);
   initializeMOSStaticStackAllocPass(PR);
+  initializeMOSTemporaryPushCFIPass(PR);
   initializeMOSZeroPageAllocPass(PR);
 }
 
@@ -346,7 +348,10 @@ void MOSPassConfig::addPreSched2() {
     addPass(createMOSStaticStackAllocPass());
 }
 
-void MOSPassConfig::addPreEmitPass() { addPass(&BranchRelaxationPassID); }
+void MOSPassConfig::addPreEmitPass() {
+  addPass(&BranchRelaxationPassID);
+  addPass(createMOSTemporaryPushCFIPass());
+}
 
 void MOSPassConfig::addExperimentalRegAlloc() {
   addPass(&DetectDeadLanesID);

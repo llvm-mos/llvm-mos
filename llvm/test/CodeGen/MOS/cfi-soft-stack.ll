@@ -107,8 +107,7 @@ define void @isr() "interrupt" {
 ; CFI:         DW_CFA_expression: RC19 DW_OP_bregx RS0+0
 ; CFI:         DW_CFA_restore_extended: RC3
 ; CFI:         DW_CFA_restore_extended: RC19
-; CFI-NEXT:    DW_CFA_advance_loc:
-; CFI-NEXT:    DW_CFA_restore_extended: RS0
+; CFI:         DW_CFA_restore_extended: RS0
   call void @ext()
   ret void
 }
