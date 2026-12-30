@@ -75,6 +75,16 @@ public:
   // Return whether or not the function is a direct ISR.
   bool isISR(const MachineFunction &MF) const;
 
+  // Emit the hardware-stack CFI directives (CFA, PC, S expressions, plus P
+  // for ISRs) that describe the state after `HardStackCSRCount` pushes on
+  // top of a JSR-entry (`IsISR=false`) or interrupt-entry (`IsISR=true`)
+  // stack layout. Called at ISR entry and after each push/pull. The CFA is
+  // always hardware-stack based.
+  void emitHardwareStackCFI(MachineBasicBlock &MBB,
+                            MachineBasicBlock::iterator MBBI,
+                            const DebugLoc &DL, unsigned HardStackCSRCount,
+                            bool IsISR, MachineInstr::MIFlag Flag) const;
+
 private:
   bool hasFPImpl(const MachineFunction &MF) const override;
 
@@ -86,16 +96,6 @@ private:
   void buildCFI(MachineBasicBlock &MBB, MachineBasicBlock::iterator MBBI,
                 const DebugLoc &DL, const MCCFIInstruction &CFIInst,
                 MachineInstr::MIFlag Flag = MachineInstr::NoFlags) const;
-
-  // Emit the hardware-stack CFI directives (CFA, PC, S expressions, plus P
-  // for ISRs) that describe the state after `HardStackCSRCount` CSR pushes
-  // on top of a JSR-entry (`IsISR=false`) or interrupt-entry (`IsISR=true`)
-  // stack layout. Called at ISR entry and after each push/pull. The CFA is
-  // always hardware-stack based.
-  void emitHardwareStackCFI(MachineBasicBlock &MBB,
-                            MachineBasicBlock::iterator MBBI,
-                            const DebugLoc &DL, unsigned HardStackCSRCount,
-                            bool IsISR, MachineInstr::MIFlag Flag) const;
 
   // Emit CFI describing the soft-stack frame relative to `Base`, which holds
   // the soft stack pointer as adjusted by the prologue (RS0, or the frame

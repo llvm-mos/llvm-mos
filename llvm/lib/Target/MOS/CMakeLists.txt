@@ -57,6 +57,7 @@ add_llvm_target(MOSCodeGen
   MOSSubtarget.cpp
   MOSTargetMachine.cpp
   MOSTargetObjectFile.cpp
+  MOSTemporaryPushCFI.cpp
   MOSZeroPageAlloc.cpp
 
   DEPENDS
